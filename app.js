@@ -6,7 +6,9 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  // mode is what the generator makes; model stays the last VIDEO model,
+  // Two tabs: Image and Video. Video is always the real Seedance 2.6
+  // flagship — the 2.5 draft tier isn't sold on this site, and nothing
+  // here can set state.model to it. mode is what the generator makes;
   // because the calculator below prices video even while Seedream is chosen.
   var state = { mode: "flagship", model: "flagship", resolution: "720p",
     imageResolution: "1.5K", ratio: "16:9", duration: 5, audio: true, images: [] };
@@ -30,10 +32,6 @@
     });
   }
   seg("resSeg", "resolution"); seg("ratioSeg", "ratio");
-  $("modelSeg").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-v]"); if (!b) return;
-    state.model = state.mode = b.dataset.v; render(); priced();
-  });
   $("heroModelSeg").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-v]"); if (!b) return;
     state.mode = b.dataset.v;
@@ -99,10 +97,9 @@
   function money(n) { return "$" + n.toFixed(2); }
   function render() {
     var P = window.PRICING;
-    // The draft tier is Seedance 2.5 Flash (480p/720p only) because 2.6
-    // Flash has no API yet. Hide resolutions the chosen model doesn't
-    // sell, and clamp the slider so the workbench never quotes a clip the
-    // server would refuse; api/generate.js enforces the same limits.
+    // Hide resolutions the model doesn't sell, and clamp the slider so
+    // the workbench never quotes a clip the server would refuse;
+    // api/generate.js enforces the same limits.
     var sold = P.creditsPerSecond[state.model];
     if (!(state.resolution in sold)) state.resolution = "720p";
     $("resSeg").querySelectorAll("button").forEach(function (b) {
@@ -119,8 +116,6 @@
     // ── Keep the first-screen generator in lockstep ─────────────────────
     $("heroModelSeg").querySelectorAll("button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.v === state.mode)); });
-    $("modelSeg").querySelectorAll("button").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b.dataset.v === state.model)); });
     $("ratioSeg").querySelectorAll("button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.v === state.ratio)); });
     var heroRes = state.mode === "image" ? state.imageResolution : state.resolution;

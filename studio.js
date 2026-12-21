@@ -123,7 +123,7 @@
     } else {
       var q = quote();
       note.textContent = u.balance < q
-        ? "You're " + num(q - u.balance) + " credits short for this clip. Generate shows the packs; the 2.5 Flash draft is about half the price."
+        ? "You're " + num(q - u.balance) + " credits short for this clip. Generate shows the packs."
         : "Credits are taken when the job starts and returned in full if it fails or gets blocked.";
     }
   }
@@ -224,7 +224,7 @@
           "</div>";
       }).join("") + "</div>" +
       '<p class="hint" id="packStatus">Credits land on ' + esc(me.user ? me.user.email : "your checkout email") +
-      '. The 2.5 Flash draft is about half the flagship price if you\'d rather rehearse first. <a href="pricing/">Every rate</a></p>');
+      '. <a href="pricing/">Every rate</a></p>');
     $("modalRoot").querySelectorAll("[data-buy]").forEach(function (b) {
       b.addEventListener("click", function () {
         var id = b.dataset.buy, url = String(links[id] || "");

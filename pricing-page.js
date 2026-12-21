@@ -35,7 +35,7 @@
       render();
     });
   }
-  seg("pModel", "model"); seg("pRes", "resolution");
+  seg("pRes", "resolution");
   $("pDuration").addEventListener("input", function () { state.duration = Number(this.value); render(); });
 
   function press(id, value) {
@@ -46,8 +46,8 @@
   function money(n) { return "$" + n.toFixed(2); }
 
   function render() {
-    // The draft tier is 2.5 Flash, 480p/720p only. Hide resolutions the
-    // chosen model doesn't sell rather than quoting what the server refuses.
+    // Video is Seedance 2.6 only. Hide resolutions the model doesn't sell
+    // rather than quoting what the server refuses.
     var sold = P.creditsPerSecond[state.model];
     if (!(state.resolution in sold)) state.resolution = "720p";
     $("pRes").querySelectorAll("button").forEach(function (b) { b.hidden = !(b.dataset.v in sold); });
@@ -56,7 +56,7 @@
     slider.min = limits[0]; slider.max = limits[1];
     state.duration = Math.min(Math.max(state.duration, limits[0]), limits[1]);
     slider.value = state.duration;
-    press("pModel", state.model); press("pRes", state.resolution);
+    press("pRes", state.resolution);
     $("pDurationOut").textContent = state.duration + " seconds";
     $("pLimit").textContent = limits[1] < P.duration.max
       ? "We sell this up to " + limits[1] + "s. The model goes to 30s — one chargeback on a clip that expensive hurts more than the sale helps, so split the scene or drop to 720p."

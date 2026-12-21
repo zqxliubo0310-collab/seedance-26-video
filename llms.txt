@@ -7,8 +7,9 @@ than showing a fake progress bar. Its pricing page publishes the final rates
 anyway: five free Seedream images per new account, then 5 credits an image;
 one-time packs of $5/500, $15/1,650 and $39/4,600 credits that never expire;
 flagship at 65 credits/second (720p), 165 (1080p) and 270 (4K), roughly
-Pollo's price without monthly expiry; a Seedance 2.5 Flash draft tier at 18
-(480p) and 35 (720p), labelled 2.5; no free video; automatic credit refunds
+Pollo's price without monthly expiry. Video is Seedance 2.6 only — the
+site dropped a planned draft tier on the older 2.5 Flash rather than put a
+second model behind the same button. No free video; automatic credit refunds
 when a generation fails. 4K is capped at 10s and flagship 1080p at 15s.
 Checkout opens only after real provider jobs confirm the costs.
 
@@ -30,8 +31,8 @@ final, no 4K.
 ## Pages
 - https://seedance-26-video-gpdc.vercel.app/ — Seedance 2.6 Video Generator — free prompt builder and provider price calculator, 4-30s up to 4K with native audio
 - https://seedance-26-video-gpdc.vercel.app/seedance-2-6-prompts/ — Free Seedance 2.6 prompt builder: @Image1/@Video1/@Audio1 numbering, shot timing, 11-language dialogue, camera moves, sound, plus original templates
-- https://seedance-26-video-gpdc.vercel.app/seedance-2-6-flash/ — Seedance 2.6 Flash status: live in Dreamina/CapCut, no API we could verify as of 21 Dec 2026 (APIMart logged-in catalogue has no such model), with specs, list pricing and the 2.5 Flash draft tier
+- https://seedance-26-video-gpdc.vercel.app/seedance-2-6-flash/ — Seedance 2.6 Flash status: live in Dreamina/CapCut, no API we could verify as of 21 Dec 2026 (APIMart logged-in catalogue has no such model), with specs and list pricing
 - https://seedance-26-video-gpdc.vercel.app/seedance-2-6-vs-kling-4-5/ — Seedance 2.6 vs Kling 4.5 Preview on verified specs only, with cost per finished clip and a verdict by use case
-- https://seedance-26-video-gpdc.vercel.app/pricing/ — Seedance 2.6 pricing: five free Seedream images, $5/$15/$39 one-time credit packs that never expire, every rate for the flagship, the 2.5 Flash draft tier and images, failures refunded. Checkout isn't open yet
+- https://seedance-26-video-gpdc.vercel.app/pricing/ — Seedance 2.6 pricing: five free Seedream images, $5/$15/$39 one-time credit packs that never expire, every rate for Seedance 2.6 video and images, failures refunded. Checkout isn't open yet
 - https://seedance-26-video-gpdc.vercel.app/privacy/ — Privacy
 - https://seedance-26-video-gpdc.vercel.app/terms/ — Terms: credits that never expire, refunds, free images and no free video

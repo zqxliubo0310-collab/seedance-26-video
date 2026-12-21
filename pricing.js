@@ -194,7 +194,7 @@
       perSecond: { "720p": 0.25483, "1080p": 0.62726, "4k": 1.0193 } },
     { id: "fal", name: "fal (flagship)", note: "The same model at roughly twice the price. Billed by token, so this is the 16:9 equivalent. Worth it only if your pipeline already lives there.", available: true,
       perSecond: { "720p": 0.4882, "1080p": 1.2053, "4k": 1.944 } },
-    { id: "draft", name: "APIMart Seedance 2.5 Flash (draft tier)", note: "The older, cheaper model, and the draft tier we sell here. It is 2.5, not 2.6 — anyone labelling it 2.6 Flash is guessing or selling something else.", available: true,
+    { id: "draft", name: "APIMart Seedance 2.5 Flash (older model)", note: "Cheaper because it is older. We don't sell it here — video on this site is 2.6 only — but it belongs in a cost comparison. It is 2.5, not 2.6; anyone labelling it 2.6 Flash is guessing or selling something else.", available: true,
       perSecond: { "480p": 0.063, "720p": 0.142 } },
     { id: "flash26", name: "Seedance 2.6 Flash", note: "BytePlus list price only. Its API isn't open: BytePlus says within about a week of 18-19 Dec, and APIMart's logged-in catalogue has no such model, whatever other pages claim.", available: false,
       perSecond: { "720p": 0.102, "1080p": 0.204 } },
