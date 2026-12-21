@@ -12,9 +12,9 @@
 "use strict";
 
 const EVENTS = new Set(["page_view", "calculator_use", "prompt_copy", "generate_intent", "email_signup"]);
-const RES = new Set(["720p", "1080p", "4k", ""]);
+const RES = new Set(["480p", "720p", "1080p", "4k", ""]);
 const PACKS = new Set(["starter", "creator", "studio", ""]);
-const MODELS = new Set(["flagship", "flash", ""]);
+const MODELS = new Set(["flagship", "draft", ""]);
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ ok: false });

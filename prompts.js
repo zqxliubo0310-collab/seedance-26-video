@@ -197,20 +197,21 @@
     $("bOut").textContent = out || "Fill in the scene above and your prompt appears here.";
     $("bChars").textContent = out.length + " characters · " + counts.Image + " image / " +
       counts.Video + " video / " + counts.Audio + " audio references · shots " + fmt(at) + "s of " + duration + "s";
-    var rates = { "720p": [0.253, 0.102], "1080p": [0.622, 0.204], "4k": [1.011, null] }[$("bRes").value];
+    var res = $("bRes").value;
+    var listRate = { "720p": 0.253, "1080p": 0.622, "4k": 1.011 }[res];
     // The builder stays unrestricted — it's for running the prompt
-    // anywhere — so it says plainly when a length isn't one we sell.
-    var ours = window.PRICING ? window.PRICING.quote("flagship", $("bRes").value, duration) : null;
-    var flashOurs = window.PRICING ? window.PRICING.quote("flash", $("bRes").value, duration) : null;
-    $("bCost").innerHTML = "This clip: $" + (rates[0] * duration).toFixed(2) + " on the flagship at " +
-      $("bRes").value + " (BytePlus list)" +
-      (rates[1] ? " · $" + (rates[1] * duration).toFixed(2) + " on Flash" : " · Flash doesn't do 4K") +
-      " · three takes is $" + (rates[0] * duration * 3).toFixed(2) + "<br>" +
+    // anywhere — so it says plainly when a length isn't one we sell. The
+    // draft tier is 2.5 Flash and only covers 480p/720p, so it simply
+    // isn't quoted at 1080p or 4K.
+    var ours = window.PRICING ? window.PRICING.quote("flagship", res, duration) : null;
+    var draftOurs = window.PRICING ? window.PRICING.quote("draft", res, duration) : null;
+    $("bCost").innerHTML = "This clip: $" + (listRate * duration).toFixed(2) + " on the 2.6 flagship at " +
+      res + " (BytePlus list) · three takes is $" + (listRate * duration * 3).toFixed(2) + "<br>" +
       (ours ? "Here, when generation opens: <b>" + ours.toLocaleString("en-US") + " credits</b> flagship" +
-              (flashOurs ? " or <b>" + flashOurs.toLocaleString("en-US") + "</b> on Flash" : "") +
+              (draftOurs ? " or <b>" + draftOurs.toLocaleString("en-US") + "</b> as a 2.5 Flash draft" : "") +
               ' — <a href="../pricing/">packs from $5, credits never expire</a>.'
-            : "We don't sell flagship " + $("bRes").value + " at " + duration + "s" +
-              (flashOurs ? ", though Flash covers it for <b>" + flashOurs.toLocaleString("en-US") + " credits</b>" : "") +
+            : "We don't sell flagship " + res + " at " + duration + "s" +
+              (draftOurs ? ", though a 2.5 Flash draft covers it for <b>" + draftOurs.toLocaleString("en-US") + " credits</b>" : "") +
               '. <a href="../pricing/">The pricing page</a> explains the caps; the prompt itself is correct wherever you run it.');
     var w = $("bWarnings");
     w.innerHTML = "";

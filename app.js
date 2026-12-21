@@ -61,16 +61,15 @@
   function money(n) { return "$" + n.toFixed(2); }
   function render() {
     var P = window.PRICING;
-    // Flash has no 4K, and we cap 4K at 10s and flagship 1080p at 15s.
-    // The slider clamps here so the workbench never quotes a clip the
+    // The draft tier is Seedance 2.5 Flash (480p/720p only) because 2.6
+    // Flash has no API yet. Hide resolutions the chosen model doesn't
+    // sell, and clamp the slider so the workbench never quotes a clip the
     // server would refuse; api/generate.js enforces the same limits.
-    var k = $("resSeg").querySelector('[data-v="4k"]');
-    k.hidden = state.model === "flash";
-    if (state.model === "flash" && state.resolution === "4k") {
-      state.resolution = "1080p";
-      $("resSeg").querySelectorAll("button").forEach(function (b) {
-        b.setAttribute("aria-pressed", String(b.dataset.v === state.resolution)); });
-    }
+    var sold = P.creditsPerSecond[state.model];
+    if (!(state.resolution in sold)) state.resolution = "720p";
+    $("resSeg").querySelectorAll("button").forEach(function (b) {
+      b.hidden = !(b.dataset.v in sold);
+      b.setAttribute("aria-pressed", String(b.dataset.v === state.resolution)); });
     var limits = P.limitsFor(state.model, state.resolution);
     var slider = $("duration");
     slider.min = limits[0]; slider.max = limits[1];
@@ -92,11 +91,11 @@
         "<br><span style='font-size:13px;color:var(--faint)'>" + p.note + "</span></td><td>" + cell + "</td></tr>";
     }).join("");
     $("costRows").innerHTML = rows;
-    var listRate = (state.model === "flash" ? { "720p": 0.102, "1080p": 0.204 }
+    var listRate = (state.model === "draft" ? { "480p": 0.063, "720p": 0.142 }
       : { "720p": 0.253, "1080p": 0.622, "4k": 1.011 })[state.resolution];
     var flagship = listRate * state.duration;
-    $("costHeadline").innerHTML = money(flagship) + ' <small>at BytePlus list' +
-      (state.model === "flash" ? ", Flash" : "") + '</small>';
+    $("costHeadline").innerHTML = money(flagship) + " <small>" +
+      (state.model === "draft" ? "at APIMart, 2.5 Flash" : "at BytePlus list") + "</small>";
     // Our price sits under theirs, never instead of it. The calculator is
     // the reason people come here, and it stays useful to someone who'd
     // rather pay APIMart directly.
@@ -112,7 +111,7 @@
     var prompt = $("prompt").value.trim();
     $("outPrompt").textContent = prompt || "Your prompt appears here, ready to paste. The builder writes a better one than a blank box does.";
     var task = {
-      model: state.model === "flash" ? "seedance-2-6-flash" : "seedance-2-6",
+      model: state.model === "draft" ? "seedance-2-5-flash" : "seedance-2-6",
       prompt: (prompt || "<your prompt>").replace(/@Image(\d+)/g, "@\u56fe\u7247$1"),
       size: state.ratio, resolution: state.resolution, duration: state.duration,
       generate_audio: state.audio

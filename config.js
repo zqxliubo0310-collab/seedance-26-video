@@ -17,7 +17,7 @@ window.SITE_CONFIG = {
   // HONEST STATE: while a link is missing the pricing page says generation
   // isn't open yet and offers the email list instead of a buy button. Fill
   // these in only when all three are true — the Waffo store is approved,
-  // one real APIMart job has confirmed the Flash cost, and the ledger can
+  // real APIMart jobs have confirmed the costs, and the ledger can
   // deliver credits the moment payment lands. Taking $5 we can't honour
   // costs a $1 refund fee and the customer.
   checkout: { starter: "", creator: "", studio: "" }

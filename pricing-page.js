@@ -14,7 +14,7 @@
 // every one of them makes is only believable if the rates are public too.
 //
 // Checkout: config.js holds a Waffo link per pack and they're empty until
-// the store is approved, Flash's real cost is measured, and the ledger can
+// the store is approved, real jobs have confirmed costs, and the ledger can
 // deliver credits. An empty link renders the honest state — the button says
 // "Tell me when it opens", counts generate_intent, and offers the email
 // list. There is no state in which this page shows a buy button that 404s
@@ -46,11 +46,11 @@
   function money(n) { return "$" + n.toFixed(2); }
 
   function render() {
-    // Flash has no 4K, so the button goes away rather than quoting a
-    // combination the server would refuse.
-    var k = $("pRes").querySelector('[data-v="4k"]');
-    k.hidden = state.model === "flash";
-    if (state.model === "flash" && state.resolution === "4k") state.resolution = "1080p";
+    // The draft tier is 2.5 Flash, 480p/720p only. Hide resolutions the
+    // chosen model doesn't sell rather than quoting what the server refuses.
+    var sold = P.creditsPerSecond[state.model];
+    if (!(state.resolution in sold)) state.resolution = "720p";
+    $("pRes").querySelectorAll("button").forEach(function (b) { b.hidden = !(b.dataset.v in sold); });
     var limits = P.limitsFor(state.model, state.resolution);
     var slider = $("pDuration");
     slider.min = limits[0]; slider.max = limits[1];

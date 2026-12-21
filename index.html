@@ -122,10 +122,10 @@
         <div class="refs" id="refs"></div>
         <p class="hint" id="refHint"></p>
         <label class="f">Model</label>
-        <div class="seg" id="modelSeg"><button type="button" data-v="flagship" aria-pressed="true">Seedance 2.6</button><button type="button" data-v="flash" aria-pressed="false">2.6 Flash — cheaper</button></div>
+        <div class="seg" id="modelSeg"><button type="button" data-v="flagship" aria-pressed="true">Seedance 2.6</button><button type="button" data-v="draft" aria-pressed="false">2.5 Flash draft — cheaper</button></div>
         <div class="row">
           <div><label class="f">Resolution</label>
-            <div class="seg" id="resSeg"><button type="button" data-v="720p" aria-pressed="true">720p</button><button type="button" data-v="1080p" aria-pressed="false">1080p</button><button type="button" data-v="4k" aria-pressed="false">4K</button></div></div>
+            <div class="seg" id="resSeg"><button type="button" data-v="480p" aria-pressed="false" hidden>480p</button><button type="button" data-v="720p" aria-pressed="true">720p</button><button type="button" data-v="1080p" aria-pressed="false">1080p</button><button type="button" data-v="4k" aria-pressed="false">4K</button></div></div>
           <div><label class="f">Aspect ratio</label>
             <div class="seg" id="ratioSeg"><button type="button" data-v="21:9" aria-pressed="false">21:9</button><button type="button" data-v="16:9" aria-pressed="true">16:9</button><button type="button" data-v="4:3" aria-pressed="false">4:3</button><button type="button" data-v="1:1" aria-pressed="false">1:1</button><button type="button" data-v="3:4" aria-pressed="false">3:4</button><button type="button" data-v="9:16" aria-pressed="false">9:16</button></div></div>
         </div>
@@ -156,7 +156,7 @@
       <a class="btn ghost" href="seedance-2-6-prompts/">Build my prompt — free</a>
     </div>
     <div class="notice info" id="intentPanel" hidden>
-      <b>Generation isn't open here yet.</b> The <a href="pricing/">prices are set</a> — packs from $5, credits that never expire, one free Flash clip — but checkout waits until we've run real jobs and credits can land the moment you pay. That click counted.
+      <b>Generation isn't open here yet.</b> The <a href="pricing/">prices are set</a> — five free images, packs from $5, credits that never expire — but checkout waits until we've run real jobs and credits can land the moment you pay. That click counted.
       <p style="margin:12px 0 8px">One email if it opens? Nothing else, ever.</p>
       <form id="emailForm" style="display:flex;gap:8px;flex-wrap:wrap">
         <input id="email" type="email" placeholder="you@example.com" autocomplete="email" style="flex:1;min-width:200px;width:auto">
@@ -191,7 +191,7 @@
   </div>
   <div class="cards four">
     <div class="mini"><span class="n">EASIEST</span><h3>Dreamina / CapCut</h3><p>ByteDance's own apps, with <a href="seedance-2-6-flash/">Flash</a> in them already. No code.</p></div>
-    <div class="mini"><span class="n">API</span><div class="big-num">$0.253<small style="font-size:15px;color:var(--faint)">/s</small></div><h3>APIMart</h3><p>$1 minimum top-up, Alipay or WeChat, Flash included, failures refunded. The cheapest way to run one real test.</p></div>
+    <div class="mini"><span class="n">API</span><div class="big-num">$0.253<small style="font-size:15px;color:var(--faint)">/s</small></div><h3>APIMart</h3><p>Alipay or WeChat, failures refunded, no 2.6 Flash despite the rumours. Top up $10 or more — smaller top-ups credit only 80%.</p></div>
     <div class="mini"><span class="n">OFFICIAL API</span><div class="big-num">$0.253<small style="font-size:15px;color:var(--faint)">/s</small></div><h3>BytePlus ModelArk</h3><p>A hair cheaper per second, but activation needs a balance above $30.</p></div>
     <div class="mini"><span class="n">ALSO LIVE</span><div class="big-num">$0.488<small style="font-size:15px;color:var(--faint)">/s</small></div><h3>fal</h3><p>The same model at roughly twice the price. Runware, Replicate and Runway sit near list instead.</p></div>
   </div>
@@ -204,9 +204,9 @@
     <details open><summary>Can I generate a video here?</summary><p>No — this is a free tools site, and it says so up top rather than after a sign-up wall. If you'd rather generate here, press that button in the workbench; we're counting those clicks.</p></details>
     <details><summary>How do @Image references work?</summary><p>The first image you send is <code>@Image1</code>, the second <code>@Image2</code>, up to 30. Numbering is per type. The mistake that ruins first attempts is uploading a character and never naming it in the prompt.</p></details>
     <details><summary>Does audio cost extra?</summary><p>No. Providers charge per second by resolution either way, so turning sound off saves nothing. Write it into the prompt.</p></details>
-    <details><summary>What about Seedance 2.6 Flash?</summary><p>Live in Dreamina and CapCut, and already callable on APIMart as <code>seedance-2-6-flash</code>, even though BytePlus still lists its own Flash API as coming soon. 720p and 1080p, 20 references. The <a href="seedance-2-6-flash/">Flash page</a> has the status and the maths.</p></details>
-    <details><summary>Is there a free trial?</summary><p>There will be one real clip: four seconds of Flash at 720p, no card and no watermark, when generation opens. Four flagship seconds cost about a dollar in provider fees, so a free one per sign-up gets farmed within a day — sites promising unlimited free 2.6 are burning money, running an older model, or about to stop. Most free credits elsewhere stop just short of a single 2.6 clip; ours is a clip. <a href="pricing/">Pricing</a> has the packs and every rate.</p></details>
-    <details><summary>What will generation cost here?</summary><p>Credit packs from $5, with no subscription and credits that never expire. Flash runs 17 credits a second at 720p and the flagship 38, so a five-second flagship clip is 190 credits — $1.90 on the smallest pack. Failures are refunded automatically; a clip that succeeds but isn't to your taste is charged, because the provider billed us for it. <a href="pricing/">The pricing page</a> doesn't hide any of it behind a sign-up.</p></details>
+    <details><summary>What about Seedance 2.6 Flash?</summary><p>Live in Dreamina and CapCut, but its API isn't open anywhere we could verify. BytePlus says within about a week of 18-19 December, and APIMart's logged-in catalogue has no such model — this site briefly repeated the opposite claim and has corrected it. 720p and 1080p, 20 references. The <a href="seedance-2-6-flash/">Flash page</a> has the status and the maths.</p></details>
+    <details><summary>Is there a free trial?</summary><p>Images, yes; video, no. New accounts will get five free Seedream images with no card, because an image costs us about 1.4¢ and your character either looks right or they don't. Four flagship video seconds cost about a dollar, so a free clip per sign-up gets farmed within a day — sites promising unlimited free 2.6 are burning money, running an older model, or about to stop. <a href="pricing/">Pricing</a> has the packs and every rate.</p></details>
+    <details><summary>What will generation cost here?</summary><p>Credit packs from $5, with no subscription and credits that never expire. The flagship runs 65 credits a second at 720p and the 2.5 Flash draft tier 35, so a five-second flagship clip is 325 credits — $3.25 on the smallest pack, about what Pollo charges without the month-end expiry. Images are five credits after your five free ones. Failures are refunded automatically; a clip that succeeds but isn't to your taste is charged, because the provider billed us for it. <a href="pricing/">The pricing page</a> doesn't hide any of it behind a sign-up.</p></details>
     <details><summary>What happens to my images?</summary><p>Nothing. They never leave your browser, and closing the tab erases them. The <a href="privacy/">privacy page</a> is specific about what we do count.</p></details>
   </div>
 </section>

@@ -8,12 +8,13 @@
 //
 // Verified against APIMart's own pages on 2026-12-21:
 //   docs.apib.ai/en/api-reference/videos/seedance-2-6/generation
-//   apib.ai/model/seedance-2-6  and  apib.ai/model/seedance-2-6-flash
+//   apib.ai/model/seedance-2-6, plus the logged-in catalogue and billing
+//   page, which is where the Flash claim below fell apart
 //   docs.apib.ai/en/api-reference/account/usage
 //
 //   POST https://api.apimart.ai/v1/videos/generations
 //     Authorization: Bearer $APIMART_API_KEY
-//     { model:"seedance-2-6"|"seedance-2-6-flash", prompt, size,
+//     { model:"seedance-2-6"|"seedance-2-5-flash", prompt, size,
 //       resolution, duration, generate_audio, image_urls?,
 //       omni_reference_task_type?, output_format, watermark, nsfw_check }
 //     Hyphens matter: "seedance-2.6" with a dot is rejected.
@@ -39,18 +40,21 @@
 //     black preview. That's a display problem for whoever builds the
 //     player, noted here so it isn't rediscovered as a "broken video" bug.
 //
+// Corrections from the logged-in check (2026-12-21):
+//   - seedance-2-6-flash does not exist here. The model plaza returns zero
+//     models for it, despite public pages that implied otherwise. The cheap
+//     tier is seedance-2-5-flash: 480p $0.063/s, 720p $0.142/s, no 1080p.
+//     Don't re-add a 2.6 Flash id until the catalogue really lists one.
+//   - A single top-up under $10 credits only 80%. Production top-ups are
+//     $10 or more, or every margin in pricing.js is fiction.
+//
 // Not verified, so not relied on:
-//   - The exact APIMart Flash per-second rate. Their Flash page points at a
-//     live pricing table our fetch couldn't read, and prints no numbers in
-//     text. Estimates use BytePlus list ($0.102/$0.204) and every completed
-//     job logs data.cost next to the estimate, so the first real Flash job
-//     settles the question. TODO: update pricing.js from that log line.
 //   - Whether nsfw_check:true adds a moderation fee. The docs say false
 //     adds "no moderation cost", which implies true might. It's env-gated.
 "use strict";
 
 const BASE = "https://api.apimart.ai/v1";
-const MODELS = { flagship: "seedance-2-6", flash: "seedance-2-6-flash" };
+const MODELS = { flagship: "seedance-2-6", draft: "seedance-2-5-flash" };
 
 function translateTags(prompt) {
   return prompt
@@ -130,7 +134,7 @@ async function spendTodayUSD(key) {
   const start = Math.floor((now.getTime() - (sh.getTime() - midnightSh.getTime())) / 1000);
   const q = new URLSearchParams({
     start: String(start), end: String(Math.floor(now.getTime() / 1000) + 1),
-    models: "seedance-2-6,seedance-2-6-flash", scope: "key", tz: "Asia/Shanghai"
+    models: "seedance-2-6,seedance-2-5-flash", scope: "key", tz: "Asia/Shanghai"
   });
   try {
     const { ok, data } = await call(key, "GET", "/usage?" + q.toString());

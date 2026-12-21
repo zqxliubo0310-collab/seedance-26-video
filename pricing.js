@@ -3,60 +3,78 @@
 // functions (module.exports), so the credit cost a visitor sees can never
 // drift from the cost the server charges. The server still recomputes the
 // price itself — a client-sent credit number is never trusted. The future
-// credit ledger must import packs, creditsPerSecond, durationLimits and
-// quote() from here rather than keeping its own copy.
+// credit ledger must import packs, creditsPerSecond, durationLimits,
+// images and quote() from here rather than keeping its own copy.
 //
-// Pricing decided 2026-12-21 after a competitor sweep (AiWings, Melies,
-// Oakgen, Seedance26.site, OpenClips, Pollo, Makify, Dreamina and others).
-// The old $9.99/$24.99/$49.99 packs are void. Real retail for flagship 720p
-// clusters at $0.34-$0.39/second, only 1.35-1.55x our $0.253 cost, and every
-// independent site that actually runs 2.6 starts at a $5 pack, not $9.99.
-// Annual-plan subsidy prices ($0.05-$0.26/s) sit below our API cost and we
-// don't chase them; we win on structure instead — no subscription, credits
-// that never expire, failures refunded, the exact credit price before you
-// press generate, and one real free Flash clip, which nobody in the sample
-// offers (their free credits all stop short of a single 2.6 clip).
+// Re-priced 2026-12-21, by the owner's decision: video matches Pollo,
+// images carry the free offer. The first cut ($0.32-$0.38/s flagship, one
+// free video) was too cheap for a site with no cash pool — those prices
+// came from small sites betting on volume they may not have.
+//
+// Pollo benchmark (their own pages, checked 2026-12-21): Lite is $15/month
+// for 400 credits; a 5s flagship 720p clip lists at 150 credits and sells
+// at 90 during their standing 40%-off, which is ~$0.68/second. 1080p is
+// ~$1.69/s and 4K ~$2.79/s on the same maths. Their credits reset monthly.
+// Ours: flagship 720p is $0.65/s on the $5 pack, $0.59 on $15 and $0.55 on
+// $39 — the same shelf as Pollo's promo price, slightly under it, and the
+// credits never expire. That last part is the whole pitch: same money, no
+// month-end confiscation. We don't chase the $0.34-$0.39 cluster or annual
+// subsidy prices ($0.05-$0.26/s, below our API cost).
 //
 //   Packs: $5/500 · $15/1,650 · $39/4,600 credits, one-time, never expire.
-//   Per second: Flash 17 (720p) / 34 (1080p); flagship 38 / 92 / 150 (4K).
-//   That makes flagship 720p $0.38/s on the $5 pack and $0.32/s on $39,
-//   Flash 720p $0.17-$0.14/s. 1 credit = $0.01 on the $5 pack, less above.
+//   Per second: flagship 2.6 65 (720p) / 165 (1080p) / 270 (4K);
+//               draft 2.5 Flash 18 (480p) / 35 (720p).
+//   Images: Seedream, 5 free per new account, then 5 credits each.
+//   Video has NO free trial. Images are the free thing, because a free
+//   image costs us 1.4 cents and a free flagship clip costs a dollar.
 //
-// Economics (rechecked 2026-12-21):
-//   Provider cost per second, no video input:
-//     flagship 720p $0.253 · 1080p $0.622 · 4K $1.011 (APIMart equals
-//       BytePlus list to the fourth decimal; their advertised flat 20%
-//       discount doesn't show up on this model).
-//     Flash    720p $0.102 · 1080p $0.204, which is BYTEPLUS LIST, not a
-//       verified APIMart rate. ⚠ UNTESTED RISK: APIMart's Flash page hides
-//       numbers in a live table, and one token-formula estimate put Flash
-//       720p nearer $0.16/s. At $0.16 the 17-credit Flash rate roughly
-//       breaks even on the $5 pack and loses money on $39. Do NOT sell
-//       Flash, or open the free trial, until one real job logs data.cost
-//       in /api/status and this comment gets the measured number.
-//   APIMart reserves per second and settles on actual tokens, so these are
-//   estimates for a 16:9 clip. Other ratios have other pixel counts.
-//   Waffo (docs.waffo.ai/mor/fees, updated 2026-12-16): cards 3.9% + $0.50,
-//   refund $1 with the original fee kept, first chargeback $25, payout 1%
-//   with a $10 MINIMUM per payout, settlement T+10 business days.
-//   Worst case per pack — every credit spent on flagship 1080p, the highest
-//   cost per credit ($0.00676), after card fees and 1% payout:
-//     $5  pack: net $4.26, provider $3.38, margin +$0.88 (~21%)
-//     $15 pack: net $13.78, provider $11.16, margin +$2.62 (~19%)
-//     $39 pack: net $36.61, provider $31.10, margin +$5.51 (~15%)
-//   Cost rising 5% still leaves all three profitable, and APIMart refunds
-//   failed jobs in full, so failures don't eat the margin. The trap is
-//   payout size: withdrawing $100 costs the $10 minimum, which can erase
-//   the small packs' margin entirely. Batch payouts toward $1,000.
-//   The $5 pack can't buy 4K (the shortest 4s clip is 600 credits). That's
-//   deliberate: 4K is a reason to step up to $15.
+// Verified provider cost (APIMart, checked logged-in 2026-12-21):
+//   seedance-2-6: 720p $0.253/s · 1080p $0.622 · 4K $1.011, which is
+//     BytePlus list to the fourth decimal.
+//   seedance-2-5-flash: 480p $0.063/s · 720p $0.142, no 1080p.
+//   Seedream 5.0 Flash ~$0.0144/image, Lite $0.028.
+//   ⚠ seedance-2-6-flash DOES NOT EXIST on APIMart. The logged-in model
+//     plaza returns zero models for it, whatever public pages and other
+//     people's blogs claimed earlier on 2026-12-21 — this site repeated
+//     that claim for a few hours and has since corrected it everywhere.
+//     BytePlus says its own 2.6 Flash API opens within about a week of
+//     18-19 Dec. Until a provider we use really has it, the cheap tier
+//     here is 2.5 Flash and every page labels it 2.5.
+//   ⚠ TOP-UP TRAP: a single APIMart top-up under $10 credits only 80% of
+//     it. $5 in buys $4 of balance, which silently raises every cost
+//     above by 25% and eats most of the margin on the $39 pack. $10 and
+//     up credits 100%. Production top-ups MUST be $10 or more; the $5 the
+//     owner is testing with is a test, not inventory.
+//
+// Margins at these rates (gross, before payment fees):
+//   Flagship 720p keeps 61% on the $5 pack down to 54% on $39; 1080p and
+//   4K are similar. The draft tier is the thinnest: 2.5 Flash 720p costs
+//   $0.142 against $0.35/$0.32/$0.30, about 59% down to 52%. Images keep
+//   roughly 71% on $5 and 66% on $39 at Seedream Flash cost.
+//   Waffo (docs.waffo.ai/mor/fees): cards 3.9% + $0.50, refund $1 with the
+//   original fee kept, payout 1% with a $10 MINIMUM, settlement T+10
+//   business days. Worst case per pack — every credit spent on draft 720p,
+//   the highest cost per credit ($0.00406), after card fees and 1% payout:
+//     $5  pack: net ~$4.26, provider $2.03, margin ~+$2.23 (~52% of net)
+//     $15 pack: net ~$13.78, provider $6.69, margin ~+$7.09 (~51%)
+//     $39 pack: net ~$36.61, provider $18.66, margin ~+$17.95 (~49%)
+//   Failures don't eat this: APIMart refunds failed jobs in full. Payout
+//   size still matters — withdrawing $100 costs the $10 minimum. Batch
+//   payouts, and note the $5 pack can't buy flagship 1080p at all (the
+//   shortest clip is 660 credits) let alone 4K (1,080). That's deliberate:
+//   $5 is for 720p, drafts and images; $15 is where 1080p starts.
+//
+// Free images: 5 per new account is ~$0.07 of Seedream Flash. The daily
+// ceiling is a dollar budget, not a count — $2/day to start, roughly 27
+// new accounts' worth — so a price change upstream can't quietly multiply
+// the bill. Claims need verified email plus device/IP together; see
+// claimFreeImages in api/generate.js, which refuses until accounts exist.
 //
 // What we deliberately don't sell:
 //   4K beyond 10s and flagship 1080p beyond 15s. A 30s 4K clip costs
-//   $30.33; one chargeback ($25 fee plus principal) wipes out several good
-//   orders. 720p and all of Flash stay open to 30s. These limits live in
-//   durationLimits below and the server enforces them — the slider clamping
-//   in the browser is only a courtesy.
+//   $30.33; one chargeback wipes out several good orders. Flagship 720p
+//   and all of the draft tier stay open to 30s. These limits live in
+//   durationLimits below and the server enforces them.
 //   Reference video / edit / extend: billed on input + output duration,
 //   which breaks flat per-second pricing. The API returns 400.
 //   Subscriptions, annual plans and "unlimited": games for people with a
@@ -65,8 +83,10 @@
   "use strict";
   var PRICING = {
     creditsPerSecond: {
-      flagship: { "720p": 38, "1080p": 92, "4k": 150 },
-      flash: { "720p": 17, "1080p": 34 }
+      flagship: { "720p": 65, "1080p": 165, "4k": 270 },
+      // Seedance 2.5 Flash, labelled as 2.5 everywhere it appears. 2.6
+      // Flash has no API yet; when it does, this is the row it replaces.
+      draft: { "480p": 18, "720p": 35 }
     },
     // One-time packs. Credits never expire, there's no subscription, and
     // the checkout links live in config.js (empty until Waffo approves the
@@ -82,7 +102,7 @@
     // the sale helps. api/generate.js enforces this, owner tests included.
     durationLimits: {
       flagship: { "720p": [4, 30], "1080p": [4, 15], "4k": [4, 10] },
-      flash: { "720p": [4, 30], "1080p": [4, 30] }
+      draft: { "480p": [4, 30], "720p": [4, 30] }
     },
     refund: { unusedPackDays: 14, failedJobsInCredits: true, usedPacks: false },
     ratios: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
@@ -90,6 +110,10 @@
     // pricing. APIMart takes resolution + size rather than pixels, so these
     // never go over the wire and can't be rejected.
     dimensions: {
+      "480p": {
+        "21:9": [1120, 480], "16:9": [854, 480], "4:3": [640, 480],
+        "1:1": [480, 480], "3:4": [480, 640], "9:16": [480, 854]
+      },
       "720p": {
         "21:9": [1680, 720], "16:9": [1280, 720], "4:3": [960, 720],
         "1:1": [720, 720], "3:4": [720, 960], "9:16": [720, 1280]
@@ -103,10 +127,12 @@
         "1:1": [2160, 2160], "3:4": [2160, 2880], "9:16": [2160, 3840]
       }
     },
-    // One free trial, on Flash, which APIMart already lists as callable:
-    // 4s Flash 720p costs us ~$0.41. A free flagship trial would cost
-    // ~$1.01 a head and would be farmed within a day, so there isn't one.
-    trial: { model: "flash", resolution: "720p", duration: 4, perAccount: 1 }
+    // Images are the free offer; video isn't. Five Seedream images cost
+    // us about seven cents and show a visitor their own character before
+    // they spend anything, which is the exact moment a reference-driven
+    // video tool should earn trust. After that, 5 credits an image.
+    images: { model: "seedream", creditsEach: 5, freePerAccount: 5,
+      freeDailyBudgetUSD: 2, costUSDEach: 0.0144 }
   };
 
   PRICING.limitsFor = function (model, resolution) {
@@ -141,6 +167,12 @@
     return pack && rate ? Math.floor(pack.credits / rate) : null;
   };
 
+  // Whole images a pack buys, for the pricing page.
+  PRICING.imagesInPack = function (packId) {
+    var pack = PRICING.packs.filter(function (x) { return x.id === packId; })[0];
+    return pack ? Math.floor(pack.credits / PRICING.images.creditsEach) : null;
+  };
+
   if (typeof module !== "undefined" && module.exports) module.exports = PRICING;
   root.PRICING = PRICING;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -154,7 +186,7 @@
 (function (root) {
   var P = root.PRICING || (typeof module !== "undefined" && module.exports);
   P.providerRates = [
-    { id: "apimart", name: "APIMart (flagship)", note: "seedance-2-6. $1 minimum top-up, Alipay/WeChat, failed jobs refunded. List price, though — the advertised flat discount isn't on this model.", available: true,
+    { id: "apimart", name: "APIMart (flagship)", note: "seedance-2-6. Alipay/WeChat, failures refunded. Top up $10 or more: smaller top-ups credit only 80%.", available: true,
       perSecond: { "720p": 0.2527, "1080p": 0.6221, "4k": 1.0109 } },
     { id: "byteplus", name: "BytePlus ModelArk (flagship)", note: "ByteDance's own API. Activation needs a balance above $30.", available: true,
       perSecond: { "720p": 0.253, "1080p": 0.622, "4k": 1.011 } },
@@ -162,16 +194,18 @@
       perSecond: { "720p": 0.25483, "1080p": 0.62726, "4k": 1.0193 } },
     { id: "fal", name: "fal (flagship)", note: "The same model at roughly twice the price. Billed by token, so this is the 16:9 equivalent. Worth it only if your pipeline already lives there.", available: true,
       perSecond: { "720p": 0.4882, "1080p": 1.2053, "4k": 1.944 } },
-    { id: "flash", name: "Seedance 2.6 Flash", note: "Callable on APIMart as seedance-2-6-flash, even though BytePlus still lists its own Flash API as coming soon. Price shown is BytePlus list; APIMart doesn't print its Flash rate in text.", available: true,
+    { id: "draft", name: "APIMart Seedance 2.5 Flash (draft tier)", note: "The older, cheaper model, and the draft tier we sell here. It is 2.5, not 2.6 — anyone labelling it 2.6 Flash is guessing or selling something else.", available: true,
+      perSecond: { "480p": 0.063, "720p": 0.142 } },
+    { id: "flash26", name: "Seedance 2.6 Flash", note: "BytePlus list price only. Its API isn't open: BytePlus says within about a week of 18-19 Dec, and APIMart's logged-in catalogue has no such model, whatever other pages claim.", available: false,
       perSecond: { "720p": 0.102, "1080p": 0.204 } },
     { id: "kling", name: "Kling 4.5 Preview (for comparison)", note: "Subscriber promo through 21 Dec 2026: 480p drafts from $0.014/s, 1080p $0.072/s. No 4K. Expect this to move.", available: true,
-      perSecond: { "720p": null, "1080p": 0.072, "4k": null } }
+      perSecond: { "480p": 0.014, "720p": null, "1080p": 0.072, "4k": null } }
   ];
   // What one job should cost us at APIMart. The server uses this for its
   // per-request and daily ceilings, then logs it next to the real charge.
   P.apimartCostUSD = function (model, resolution, duration) {
-    var rates = model === "flash"
-      ? { "720p": 0.102, "1080p": 0.204 }
+    var rates = model === "draft"
+      ? { "480p": 0.063, "720p": 0.142 }
       : { "720p": 0.2527, "1080p": 0.6221, "4k": 1.0109 };
     return rates[resolution] == null ? null : Number((rates[resolution] * duration).toFixed(6));
   };

@@ -3,8 +3,8 @@
 //
 // The descriptor carries the estimate we made at submission. When APIMart
 // reports data.cost, status.js logs the two side by side — that's the
-// reconciliation, and it's how the Flash rate in pricing.js stops being an
-// estimate after the first real job. Signing also means a stranger can't
+// reconciliation, and it's how the rates in pricing.js stop being
+// estimates after the first real jobs. Signing also means a stranger can't
 // poll arbitrary task ids through us: no signature, no poll.
 //
 // The signing secret is derived from the provider key with HMAC, so there's

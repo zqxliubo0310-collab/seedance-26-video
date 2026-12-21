@@ -6,7 +6,7 @@
 //   SD26_JOB {"event":"settled", ... "estimatedUSD":1.2635,"actualUSD":1.2635}
 // That log line is the reconciliation. Grep it out of the Vercel logs after
 // the first real jobs and fix pricing.js if the two numbers disagree —
-// especially for Flash, whose APIMart rate we couldn't read in public text.
+// APIMart settles on actual tokens, so estimates can drift by ratio.
 //
 // Failure: APIMart refunds its own reservation in full and reports cost 0.
 // Our side still owes the user their credits back, which is the TODO below

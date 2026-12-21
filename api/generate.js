@@ -23,7 +23,7 @@
 // instance's memory. Two instances racing could overshoot the ceiling by
 // roughly one job each. That's acceptable for owner testing and a small
 // launch; TODO move reservations to KV/Postgres before real volume, along
-// with the account ledger and trial claims below.
+// with the account ledger and free-image claims below.
 "use strict";
 const crypto = require("crypto");
 const PRICING = require("../pricing.js");
@@ -32,17 +32,19 @@ const jobs = require("./_lib/jobs.js");
 
 const DAILY_LIMIT = Number(process.env.DAILY_SPEND_LIMIT_USD || 50);
 const MAX_REQUEST = Number(process.env.MAX_REQUEST_USD || 32);
-const TRIAL_DAILY_LIMIT = Number(process.env.TRIAL_DAILY_SPEND_USD || 20);
+// Free images get their own dollar ceiling, separate from paid video, so
+// a farming ring can never spend the budget paying customers rely on.
+const FREE_IMAGE_DAILY_LIMIT = Number(process.env.FREE_IMAGE_DAILY_SPEND_USD || PRICING.images.freeDailyBudgetUSD);
 
-// In-flight reservations for this instance: taskId -> {usd, trial, ts}.
+// In-flight reservations for this instance: taskId -> {usd, ts}.
 // status.js can't see another instance's map, so entries also expire here.
 const inFlight = new Map();
-function reservedUSD(trialOnly) {
+function reservedUSD() {
   const cutoff = Date.now() - 30 * 60 * 1000;
   let sum = 0;
   for (const [id, r] of inFlight) {
     if (r.ts < cutoff) { inFlight.delete(id); continue; }
-    if (!trialOnly || r.trial) sum += r.usd;
+    sum += r.usd;
   }
   return sum;
 }
@@ -56,13 +58,21 @@ function reservedUSD(trialOnly) {
 async function requireAccount(_req) { return null; }
 async function debit(_accountId, _credits, _ref) { throw new Error("credit ledger not wired"); }
 
-// One 4s Flash 720p trial per verified account, now that APIMart lists
-// seedance-2-6-flash as callable. The shape is here; the storage isn't.
-// A trial claim has to check account id, device fingerprint and IP together
-// and record the claim BEFORE submitting, or a farming ring drains the
-// daily ceiling every morning. Until that store exists this refuses.
-async function claimTrial(_account, _req) {
-  return { ok: false, reason: "Trials need accounts, and accounts aren't open yet." };
+// The free offer is images, not video, and that's a decision rather than
+// an oversight: five Seedream images cost us about $0.07, while one free
+// flagship clip is a dollar and gets farmed within a day. Video on this
+// endpoint is therefore always paid credits or the owner's own test.
+//
+// claimFreeImages is the shape the image endpoint will use when accounts
+// exist. It has to check verified email, device fingerprint and IP
+// together, record the claim BEFORE submitting anything, decrement per
+// image rather than per request, and refuse once the day's free-image
+// spend would pass FREE_IMAGE_DAILY_LIMIT (dollars, not a count, so an
+// upstream price change can't multiply the bill). Until that store exists
+// it refuses, which keeps "5 free images" a published plan rather than an
+// open faucet.
+async function claimFreeImages(_account, _req, _count) {
+  return { ok: false, reason: "Free images need accounts, and accounts aren't open yet." };
 }
 
 function ownerTest(req) {
@@ -84,15 +94,17 @@ module.exports = async (req, res) => {
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { return bad(res, 400, "Invalid JSON."); } }
   body = body || {};
 
-  const trial = body.trial === true;
-  // A trial is a fixed product, not a discount on whatever was asked for.
-  const model = trial ? PRICING.trial.model : (body.model === "flash" ? "flash" : "flagship");
-  const resolution = trial ? PRICING.trial.resolution : String(body.resolution || "");
-  const duration = trial ? PRICING.trial.duration : Number(body.duration);
+  // No free video, in any shape. An explicit refusal beats silently
+  // treating a trial flag as a paid job and debiting someone.
+  if (body.trial === true)
+    return bad(res, 400, "Video isn't free here — images are. New accounts get five free Seedream images when accounts open; video runs on credits, and failures are refunded.");
+  const model = body.model === "draft" ? "draft" : "flagship";
+  const resolution = String(body.resolution || "");
+  const duration = Number(body.duration);
   const ratio = String(body.ratio || "16:9");
   const prompt = String(body.prompt || "").trim();
   const images = Array.isArray(body.referenceImages) ? body.referenceImages : [];
-  const maxImages = model === "flash" ? 10 : 30;
+  const maxImages = model === "draft" ? 10 : 30;
 
   if (!(resolution in PRICING.creditsPerSecond[model])) return bad(res, 400, "Unsupported resolution for this model.");
   if (!PRICING.ratios.includes(ratio)) return bad(res, 400, "Unsupported aspect ratio.");
@@ -102,7 +114,7 @@ module.exports = async (req, res) => {
   // can't buy what the pricing page doesn't sell; owner tests included.
   const limits = PRICING.limitsFor(model, resolution);
   if (!Number.isInteger(duration) || duration < limits[0] || duration > limits[1])
-    return bad(res, 400, `We sell ${model === "flash" ? "Flash" : "flagship"} ${resolution === "4k" ? "4K" : resolution} from ${limits[0]} to ${limits[1]} seconds. ` +
+    return bad(res, 400, `We sell ${model === "draft" ? "the 2.5 Flash draft tier at" : "flagship"} ${resolution === "4k" ? "4K" : resolution} from ${limits[0]} to ${limits[1]} seconds. ` +
       (limits[1] < PRICING.duration.max
         ? "The model itself goes to 30s — we cap it because one chargeback on a clip that expensive hurts more than the sale helps. Split the scene, or run it at 720p."
         : "Duration has to be a whole number of seconds."));
@@ -116,7 +128,7 @@ module.exports = async (req, res) => {
       return bad(res, 400, "Reference images must be public https URLs or approved asset:// ids. Uploads from the browser aren't wired up yet.");
   }
 
-  const credits = trial ? 0 : PRICING.quote(model, resolution, duration);
+  const credits = PRICING.quote(model, resolution, duration);
   if (credits == null) return bad(res, 400, "That combination isn't for sale.");
   const estimatedUSD = PRICING.apimartCostUSD(model, resolution, duration);
   if (estimatedUSD > MAX_REQUEST)
@@ -127,25 +139,18 @@ module.exports = async (req, res) => {
   if (!isOwner) {
     account = await requireAccount(req);
     if (!account) return bad(res, 401, "You need an account before generating. Accounts aren't open yet.");
-    if (trial) {
-      const claim = await claimTrial(account, req);
-      if (!claim.ok) return bad(res, 403, claim.reason);
-    } else if (account.credits < credits) {
+    if (account.credits < credits) {
       return bad(res, 402, `This clip costs ${credits} credits and your balance is ${account.credits}.`);
     }
-  } else if (trial) {
-    return bad(res, 400, "Owner testing doesn't use the trial path — submit a normal Flash job so the cost log is honest.");
   }
 
   const spent = await apimart.spendTodayUSD(key);
   if (spent == null) return bad(res, 503, "Couldn't read today's provider spend, so we won't submit blind. Try again in a minute.");
-  if (spent + reservedUSD(false) + estimatedUSD > DAILY_LIMIT)
+  if (spent + reservedUSD() + estimatedUSD > DAILY_LIMIT)
     return bad(res, 429, "This site has hit its daily generation budget. It resets at midnight Asia/Shanghai.");
-  if (trial && reservedUSD(true) + estimatedUSD > TRIAL_DAILY_LIMIT)
-    return bad(res, 429, "Today's free trials are gone. They come back at midnight Asia/Shanghai.");
 
   const ref = crypto.randomUUID();
-  if (account && !trial) await debit(account.id, credits, ref);
+  if (account) await debit(account.id, credits, ref);
 
   let out;
   try {
@@ -164,11 +169,11 @@ module.exports = async (req, res) => {
     return bad(res, 502, "The provider refused the job, so nothing was charged. " + out.message);
   }
 
-  inFlight.set(out.taskId, { usd: estimatedUSD, trial, ts: Date.now() });
+  inFlight.set(out.taskId, { usd: estimatedUSD, ts: Date.now() });
   const job = jobs.sign({ taskId: out.taskId, ref, model, resolution, duration, ratio,
-    estimatedUSD, credits, trial, owner: isOwner, accountId: account ? account.id : null, ts: Date.now() });
+    estimatedUSD, credits, owner: isOwner, accountId: account ? account.id : null, ts: Date.now() });
   console.log("SD26_JOB " + JSON.stringify({ event: "submitted", ref, taskId: out.taskId, model, resolution,
-    duration, refs: images.length, estimatedUSD, credits, trial, owner: isOwner, spentTodayUSD: spent }));
+    duration, refs: images.length, estimatedUSD, credits, owner: isOwner, spentTodayUSD: spent }));
   return res.status(202).json({ job, taskId: out.taskId, status: "processing", credits, estimatedUSD,
     message: "Poll /api/status?job=<job> every 5-10 seconds." });
 };
