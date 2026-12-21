@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seedance 2.6 Video Generator - Create 4K Videos with Native Audio</title>
+<meta name="description" content="Free tools for the Seedance 2.6 video generator, ByteDance's AI video model: build a paste-ready @Image prompt, see what the clip costs at BytePlus, Runware and Kling, and copy the API request. 4-30s up to 4K, native audio.">
+<!-- TODO at launch: set the real domain in config.js, then add canonical + og:url here. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Seedance 2.6 Video Generator - 4K Video with Native Audio">
+<meta property="og:description" content="4-30s, up to 4K, native synchronized audio, 50 references. What the clip costs at each provider, plus a free @Image prompt builder.">
+<meta property="og:image" content="og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Seedance 2.6 Video Generator","applicationCategory":"MultimediaApplication","operatingSystem":"Any browser","description":"Independent workbench and free prompt builder for ByteDance's Seedance 2.6 video model: 4-30 second clips up to 4K with native synchronized audio, image references, and what the clip costs at each provider. The site does not render video."}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="top">
+  <a class="logo" href="./">seedance<em>2.6</em></a>
+  <a href="#examples">Examples</a>
+  <a href="#workbench">Price a clip</a>
+  <a href="seedance-2-6-flash/">Flash</a>
+  <a href="seedance-2-6-vs-kling-4-5/">vs Kling 4.5</a>
+  <a class="navcta" href="seedance-2-6-prompts/">Build my prompt — free</a>
+</nav>
+
+<header class="hero">
+  <span class="pill"><i></i> ByteDance Seedance 2.6 · API open since 18–19 Dec 2026</span>
+  <div class="hero-grid">
+    <h1>Seedance 2.6 <span class="grey">Video Generator</span></h1>
+    <div class="hero-side">
+      <p>Thirty seconds at 4K, sound and picture in one pass. This site doesn't render — it gives you the correct prompt and the honest price first.</p>
+      <a class="btn" href="seedance-2-6-prompts/">Build my prompt — free</a>
+      <ul class="ticks">
+        <li>@Image references that don't drift</li>
+        <li>Real prices at every provider</li>
+        <li>No account, nothing uploaded</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="film hero-film" style="background-image:url(assets/hero-perfume-poster.jpg)">
+    <video data-src="assets/hero-perfume.mp4" poster="assets/hero-perfume-poster.jpg" muted loop playsinline preload="none" aria-label="Illustration for the perfume product-ad prompt"></video>
+    <div class="promptbar">
+      <textarea id="heroPrompt" placeholder="Describe the shot — a perfume bottle on wet slate, mist, one piano note…"></textarea>
+      <div class="bar-row">
+        <span class="modelpill">Seedance 2.6 <span>4–30s · up to 4K</span></span>
+        <span class="spacer"></span>
+        <button class="btn small" id="heroGo" type="button">See what it costs ↓</button>
+      </div>
+    </div>
+  </div>
+  <p class="film-note">Film on this page is our own illustration of each prompt — not Seedance 2.6 output. We haven't rendered on 2.6 yet, and we won't pass off anyone's launch film as ours.</p>
+  <div class="specrow">
+    <span class="pill"><b>720p / 1080p / 4K</b>&nbsp;24fps</span>
+    <span class="pill">Native audio · <b>11 languages</b></span>
+    <span class="pill">Up to <b>50 references</b></span>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat"><b>30<small>s</small></b><p>One unbroken take, dialogue and sound included.</p></div>
+  <div class="stat"><b>50</b><p>References per request — a cast, a product, a place.</p></div>
+  <div class="stat"><b>11</b><p>Speech languages with lip-sync, from one script.</p></div>
+</div>
+
+<section class="block" id="examples">
+  <div class="head-row">
+    <h2 class="big">Four prompts.<br><span class="grey">Steal them.</span></h2>
+    <p class="lede">Each one leans on something 2.6 is specifically good at. Copy it, swap the specifics, keep the structure.</p>
+  </div>
+  <div class="films">
+    <div class="filmcard">
+      <div class="film" style="background-image:url(assets/hero-perfume-poster.jpg)"><video data-src="assets/hero-perfume.mp4" poster="assets/hero-perfume-poster.jpg" muted loop playsinline preload="none"></video></div>
+      <h3>A product that doesn't mutate</h3>
+      <p class="meta">1 reference · 8s · 1080p · about $4.98 · illustration, not 2.6 output</p>
+      <div class="btnrow"><button class="btn small" data-use-prompt="ex1" type="button">Use this prompt</button><button class="btn small ghost" data-copy="ex1" type="button">Copy</button></div>
+      <details><summary>Read the prompt</summary><pre id="ex1">The perfume bottle from @Image1 sits on wet black slate, label facing camera, unchanged in shape, colour and lettering throughout. [0-3s] Extreme close-up, a single drop of water runs down the glass and over the label without distorting it. [3-6s] The camera pulls back and orbits a quarter turn as backlight comes up through drifting mist. [6-8s] It settles into a clean hero frame with negative space on the right for text. Sound: one low piano note, water dripping in a quiet studio, no music swell. No text, no watermark, no extra bottles, no hands.</pre></details>
+    </div>
+    <div class="filmcard">
+      <div class="film" style="background-image:url(assets/drama-poster.jpg)"><video data-src="assets/drama.mp4" poster="assets/drama-poster.jpg" muted loop playsinline preload="none"></video></div>
+      <h3>Short drama, one take</h3>
+      <p class="meta">2 characters · 12s · 720p 9:16 · about $3.04 · illustration, not 2.6 output</p>
+      <div class="btnrow"><button class="btn small" data-use-prompt="ex2" type="button">Use this prompt</button><button class="btn small ghost" data-copy="ex2" type="button">Copy</button></div>
+      <details><summary>Read the prompt</summary><pre id="ex2">The woman from @Image1 and the man from @Image2 stand either side of a marble kitchen island in a penthouse at night, city lights behind the glass. Both keep the faces, hair and outfits from their reference images in every frame. [0-4s] Medium shot on her, still, she slides a signed document across the stone toward him. [4-8s] Slow push in as she says in English, calm and quiet: "You framed the wrong woman." [8-12s] Cut to his reaction, no dialogue, the confidence leaves his face as he reads the page. Sound: paper on stone, a distant city hum, no music until the last second. No subtitles, no text on screen.</pre></details>
+    </div>
+    <div class="filmcard">
+      <div class="film" style="background-image:url(assets/dancer-poster.jpg)"><video data-src="assets/dancer.mp4" poster="assets/dancer-poster.jpg" muted loop playsinline preload="none"></video></div>
+      <h3>Fast motion, rain, neon</h3>
+      <p class="meta">No references · 10s · 720p · about $2.53 · illustration, not 2.6 output</p>
+      <div class="btnrow"><button class="btn small" data-use-prompt="ex3" type="button">Use this prompt</button><button class="btn small ghost" data-copy="ex3" type="button">Copy</button></div>
+      <details><summary>Read the prompt</summary><pre id="ex3">A single unbroken shot, no cuts. A dancer in a flowing red dress spins through a rain-soaked neon alley at night, magenta and cyan reflections smearing across the wet pavement. [0-4s] She travels toward camera in a fast turn, skirt and hair following the motion with real weight. [4-7s] The camera orbits her as she drops low, rain catching the neon. [7-10s] She rises into a final pose facing the lens, breathing hard. Sound: rain on awnings, heels on wet stone, a distant synth line. No slow motion, no text, no extra limbs, the dress stays one dress.</pre></details>
+    </div>
+    <div class="filmcard">
+      <div class="film" style="background-image:url(assets/latte-poster.jpg)"><video data-src="assets/latte.mp4" poster="assets/latte-poster.jpg" muted loop playsinline preload="none"></video></div>
+      <h3>The quiet long take</h3>
+      <p class="meta">No references · 8s · 1080p · about $4.98 · illustration, not 2.6 output</p>
+      <div class="btnrow"><button class="btn small" data-use-prompt="ex4" type="button">Use this prompt</button><button class="btn small ghost" data-copy="ex4" type="button">Copy</button></div>
+      <details><summary>Read the prompt</summary><pre id="ex4">A barista pours steamed milk into a ceramic cup in one continuous rosetta, shot from just above the counter. Morning light through a shopfront window, steam catching the sun. [0-5s] The pour never breaks — the pattern blooms leaf by leaf as the jug tilts. [5-8s] She lifts the jug away, wipes the rim, and sets the cup down toward camera. Sound: the hiss of the steam wand fading out, milk hitting espresso, a cup set down on wood, low café chatter behind it. No cuts, no text, hands stay anatomically correct.</pre></details>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="workbench">
+  <div class="head-row">
+    <h2 class="big">Know the price<br><span class="grey">before you render.</span></h2>
+    <p class="lede">Set the shot up exactly as you'd submit it. The number updates as you move things — no account, no credits.</p>
+  </div>
+  <div class="panel">
+    <div class="work-grid">
+      <div>
+        <label class="f" for="prompt">Your prompt</label>
+        <textarea id="prompt" placeholder="Describe the picture and the sound together. The builder writes a better one than a blank box does."></textarea>
+        <label class="f">Reference images</label>
+        <label class="drop" id="drop">Add images — a character, a product, a location<input id="imgFile" type="file" accept="image/*" multiple></label>
+        <div class="refs" id="refs"></div>
+        <p class="hint" id="refHint"></p>
+        <div class="row">
+          <div><label class="f">Resolution</label>
+            <div class="seg" id="resSeg"><button type="button" data-v="720p" aria-pressed="true">720p</button><button type="button" data-v="1080p" aria-pressed="false">1080p</button><button type="button" data-v="4k" aria-pressed="false">4K</button></div></div>
+          <div><label class="f">Aspect ratio</label>
+            <div class="seg" id="ratioSeg"><button type="button" data-v="21:9" aria-pressed="false">21:9</button><button type="button" data-v="16:9" aria-pressed="true">16:9</button><button type="button" data-v="4:3" aria-pressed="false">4:3</button><button type="button" data-v="1:1" aria-pressed="false">1:1</button><button type="button" data-v="3:4" aria-pressed="false">3:4</button><button type="button" data-v="9:16" aria-pressed="false">9:16</button></div></div>
+        </div>
+        <label class="f" for="duration">Duration — <span id="durationOut">5 seconds</span></label>
+        <input id="duration" type="range" min="4" max="30" step="1" value="5">
+        <label class="check"><input type="checkbox" id="audio" checked><span>Native audio. It costs nothing extra — leave it on.</span></label>
+        <div class="notice" id="refWarn" hidden></div>
+      </div>
+      <div class="pricebox" aria-live="polite">
+        <div class="cap">This clip</div>
+        <div class="amount" id="costHeadline">$1.27 <small>at BytePlus list</small></div>
+        <p class="hint" id="costAttempts"></p>
+        <div class="out" id="costSize">1280×720 · 24fps · 16:9</div>
+        <details class="fold" style="border:0;margin-top:8px;padding-top:8px">
+          <summary>Compare every provider</summary>
+          <table><tr><th>Where</th><th>This clip</th></tr><tbody id="costRows"></tbody></table>
+          <p class="hint">Reference video isn't quoted: providers bill input plus output, so a flat number would lie.</p>
+        </details>
+      </div>
+    </div>
+    <label class="f" style="margin-top:36px">Ready to paste</label>
+    <pre id="outPrompt"></pre>
+    <div class="btnrow">
+      <button class="btn" id="copyPrompt" type="button">Copy prompt</button>
+      <button class="btn ghost" id="generateHere" type="button">I'd rather generate it here</button>
+      <a class="btn ghost" href="seedance-2-6-prompts/">Build my prompt — free</a>
+    </div>
+    <div class="notice info" id="intentPanel" hidden>
+      <b>Generation isn't open here yet.</b> The tools are free; rendering happens at the providers below. We're counting clicks like yours to decide whether to fund an API account — that one counted.
+      <p style="margin:12px 0 8px">One email if it opens? Nothing else, ever.</p>
+      <form id="emailForm" style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="email" type="email" placeholder="you@example.com" autocomplete="email" style="flex:1;min-width:200px;width:auto">
+        <button class="btn small" type="submit">Tell me when it opens</button>
+        <button class="btn small ghost" id="intentCopy" type="button">Just copy my prompt</button>
+      </form>
+      <p class="hint" id="emailStatus" role="status"></p>
+    </div>
+    <details class="fold">
+      <summary>Developer? The API request for this exact shot</summary>
+      <p class="hint">Runware's documented shape for <code>bytedance:seedance@2.6</code>, checked 21 Dec 2026.</p>
+      <pre id="outJson"></pre>
+      <button class="btn small ghost" id="copyJson" type="button">Copy API request</button>
+    </details>
+  </div>
+</section>
+
+<section class="block">
+  <h2 class="big">Three steps.<br><span class="grey">Two of them free.</span></h2>
+  <p class="lede"></p>
+  <div class="cards">
+    <div class="mini"><span class="n">01</span><h3>Build the prompt</h3><p>References numbered right, shots that add up, dialogue with lip-sync. Free, in your browser.</p></div>
+    <div class="mini"><span class="n">02</span><h3>Check the bill</h3><p>What this exact clip costs everywhere that has the model — including the three takes you'll really need.</p></div>
+    <div class="mini"><span class="n">03</span><h3>Render anywhere</h3><p>Paste it into Dreamina, or send the API request we've already written for you.</p></div>
+  </div>
+</section>
+
+<section class="block" id="pricing">
+  <div class="head-row">
+    <h2 class="big">Where to<br><span class="grey">actually generate.</span></h2>
+    <p class="lede">We earn nothing from any of them. There isn't an affiliate link on this page.</p>
+  </div>
+  <div class="cards four">
+    <div class="mini"><span class="n">EASIEST</span><h3>Dreamina / CapCut</h3><p>ByteDance's own apps, and the only place <a href="seedance-2-6-flash/">Flash</a> exists today. No code.</p></div>
+    <div class="mini"><span class="n">API</span><div class="big-num">$0.255<small style="font-size:15px;color:var(--faint)">/s</small></div><h3><a href="https://runware.ai/seedance-2-6" rel="noopener">Runware</a></h3><p>No subscription or minimums. The cheapest way to run one real test.</p></div>
+    <div class="mini"><span class="n">OFFICIAL API</span><div class="big-num">$0.253<small style="font-size:15px;color:var(--faint)">/s</small></div><h3>BytePlus ModelArk</h3><p>A hair cheaper per second, but activation needs a balance above $30.</p></div>
+    <div class="mini"><span class="n">ALSO LIVE</span><h3>fal · Replicate · Runway</h3><p>Worth it if you already have credits or a pipeline there. Compare their rate above.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <h2 class="big">Questions</h2>
+  <p class="lede"></p>
+  <div class="faq">
+    <details open><summary>Can I generate a video here?</summary><p>No — this is a free tools site, and it says so up top rather than after a sign-up wall. If you'd rather generate here, press that button in the workbench; we're counting those clicks.</p></details>
+    <details><summary>How do @Image references work?</summary><p>The first image you send is <code>@Image1</code>, the second <code>@Image2</code>, up to 30. Numbering is per type. The mistake that ruins first attempts is uploading a character and never naming it in the prompt.</p></details>
+    <details><summary>Does audio cost extra?</summary><p>No. Providers charge per second by resolution either way, so turning sound off saves nothing. Write it into the prompt.</p></details>
+    <details><summary>What about Seedance 2.6 Flash?</summary><p>Live in Dreamina and CapCut, 720p and 1080p, 20 references — but BytePlus still lists the API as coming soon. The <a href="seedance-2-6-flash/">Flash page</a> has the status and the maths.</p></details>
+    <details><summary>Is there a free trial?</summary><p>Four flagship seconds cost about a dollar in provider fees, so a free one per sign-up gets farmed within a day. Sites promising unlimited free 2.6 are burning money, running an older model, or about to stop.</p></details>
+    <details><summary>What happens to my images?</summary><p>Nothing. They never leave your browser, and closing the tab erases them. The <a href="privacy/">privacy page</a> is specific about what we do count.</p></details>
+  </div>
+</section>
+
+<div class="final">
+  <h2>Your first clip starts<br><span class="grey">with a free prompt.</span></h2>
+  <p>Two minutes here beats three paid takes finding out your numbering was wrong.</p>
+  <a class="btn" href="seedance-2-6-prompts/">Build my prompt — free</a>
+</div>
+
+<section class="prose"><div class="cols">
+  <h2>What Seedance 2.6 actually is</h2>
+  <p>ByteDance announced Seedance 2.6 on 16 December 2026 at Volcano Engine's FORCE event, and the flagship API opened on 18–19 December through BytePlus ModelArk and partners including Runware, fal and Replicate. It generates 4 to 30 seconds at 24fps in 720p, 1080p or 4K — there's no 480p tier and no draft mode in the API, whatever a few listing pages claim — in 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 or adaptive framing, as MP4 or MOV.</p>
+  <p>Two things separate it from the field. The first is references: up to 50 in one request, meaning 30 images, 10 videos and 10 audio clips, each addressable in the prompt as <code>@Image1</code>, <code>@Video1</code>, <code>@Audio1</code> and so on. That's enough to lock a cast, a wardrobe, a product and a location in a single shot instead of hoping. The second is that audio isn't bolted on afterwards. Speech comes with lip-sync in eleven languages — Chinese, English, Spanish, Indonesian, Malay, Thai, Arabic, Portuguese, Vietnamese, Japanese and Korean — alongside effects and music timed to what's on screen.</p>
+  <h2>The cost nobody quotes: attempts</h2>
+  <p>Whatever provider you choose, price the attempts rather than the clip. A 12-second 720p scene is $3.04 at BytePlus list, which sounds fine until the character drifts on take one, the dialogue rushes on take two, and take three is the one you keep. Nine dollars a usable scene is the real number, and it's why rehearsing the prompt for free isn't a consolation prize. Reference video, editing and extending are billed on input plus output duration, so a five-second extension of a twenty-second clip costs far more than five seconds — trim references to the part that matters.</p>
+  <p>Where 2.6 isn't the answer is cheap iteration. There's no draft tier, so every attempt costs flagship money, and Kling 4.5 Preview will sell you a 480p draft for a fraction of it. Our <a href="seedance-2-6-vs-kling-4-5/">Seedance 2.6 vs Kling 4.5 comparison</a> says so plainly, with the cost per finished clip for both. As of 19–21 December neither model had a row on an independent leaderboard, so any quality score you see for either one is invented; judge quality on your own shot, with your own references.</p>
+</div></section>
+</div>
+
+<footer><div class="wrap">
+  <nav>
+    <a href="./">Price a clip</a><a href="seedance-2-6-prompts/">Prompt builder</a>
+    <a href="seedance-2-6-flash/">Flash</a><a href="seedance-2-6-vs-kling-4-5/">vs Kling 4.5</a>
+    <a href="privacy/">Privacy</a><a href="terms/">Terms</a>
+  </nav>
+  <p>An independent tool, not affiliated with, endorsed by, or connected to ByteDance, Volcano Engine, BytePlus, Dreamina or CapCut. Seedance is ByteDance's model and trademark. Film on this site illustrates our prompts and is not Seedance output. Specs and prices checked 21 December 2026.</p>
+</div></footer>
+<script src="config.js"></script><script src="pricing.js"></script><script src="shared.js"></script>
+<script src="analytics.js"></script><script src="app.js"></script><script src="ui.js"></script>
+</body>
+</html>

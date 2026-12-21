@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seedance 2.6 vs Kling 4.5 - Specs, Real Cost per Clip &amp; Verdict</title>
+<meta name="description" content="ByteDance Seedance 2.6 against Kuaishou's Kling 4.5 Preview, using only verified December 2026 specs: 4K and 50 references versus 45 seconds and cheap 480p drafts, with the cost per finished clip for both and a verdict by use case.">
+<!-- TODO at launch: set the real domain in config.js, then add canonical + og:url here. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Seedance 2.6 vs Kling 4.5 - which one, for what">
+<meta property="og:description" content="Kling wins on length and cheap drafts. Seedance wins on 4K, references and native audio. Verified specs and cost per finished clip, no invented benchmarks.">
+<meta property="og:image" content="../og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="top">
+  <a class="logo" href="../">seedance<em>2.6</em></a>
+  <a href="../#examples">Examples</a>
+  <a href="../#workbench">Price a clip</a>
+  <a href="../seedance-2-6-flash/">Flash</a>
+  <a href="../seedance-2-6-vs-kling-4-5/">vs Kling 4.5</a>
+  <a class="navcta" href="../seedance-2-6-prompts/">Build my prompt — free</a>
+</nav>
+
+<header class="hero" style="padding-bottom:24px">
+  <span class="pill"><i></i> December 2026 · both models are days old</span>
+  <div class="hero-grid"><h1>Seedance 2.6 <span class="grey">vs Kling 4.5</span></h1>
+  <div class="hero-side"><p>Different parts of the same job. The honest answer isn't that one of them won.</p><a class="btn" href="../seedance-2-6-prompts/">Build my prompt — free</a></div></div>
+</header>
+
+<div class="stats" style="padding-top:40px">
+  <div class="stat"><b>45<small>s</small></b><p>Kling's ceiling, against 30. Plus a 480p draft tier.</p></div>
+  <div class="stat"><b>4K</b><p>Seedance only. Kling 4.5 Preview stops at 1080p.</p></div>
+  <div class="stat"><b>50</b><p>Seedance references, with dialogue in 11 languages.</p></div>
+</div>
+<div class="verdict" style="margin-top:32px"><b>Short version.</b> Draft in Kling, where attempts cost cents. Finish in Seedance when the shot has to hold a cast, a product and a line of dialogue together — or when it has to be 4K.</div>
+
+<article class="prose" style="margin-top:72px"><div class="cols" style="max-width:860px">
+  <h2>Verified specs, side by side</h2>
+  <p>Everything in this table came from the providers' own December 2026 material. Where we couldn't verify something, it says so instead of guessing — a comparison page that fills gaps with plausible numbers isn't worth reading.</p>
+  <table>
+    <tr><th></th><th>Seedance 2.6 flagship</th><th>Seedance 2.6 Flash</th><th>Kling 4.5 Preview</th></tr>
+    <tr><td><b>Status, 21 Dec 2026</b></td><td>API open (BytePlus, Runware, fal, Replicate, Runway)</td><td>In Dreamina/CapCut; API coming soon</td><td><b>Preview</b> — the full 4.5 isn't out</td></tr>
+    <tr><td><b>Length</b></td><td>4-30s</td><td>Not separately verified</td><td><b>3-45s</b></td></tr>
+    <tr><td><b>Resolution</b></td><td>720p · 1080p · <b>4K</b>, 24fps</td><td>720p · 1080p</td><td>480p Draft · 1080p final · no 4K</td></tr>
+    <tr><td><b>Draft mode</b></td><td>None in the API, no 480p either</td><td>No — Flash <em>is</em> the cheap tier</td><td><b>Yes, 480p Draft Mode</b></td></tr>
+    <tr><td><b>References</b></td><td><b>50</b> (30 image, 10 video, 10 audio), <code>@Image1</code> syntax</td><td>20 (10 / 5 / 5)</td><td>Not in the material we verified</td></tr>
+    <tr><td><b>Audio</b></td><td><b>Native, synchronized</b> — dialogue, effects, music</td><td>Native</td><td>Not in the material we verified</td></tr>
+    <tr><td><b>Speech languages</b></td><td><b>11</b> with lip-sync</td><td>Not separately verified</td><td>Not in the material we verified</td></tr>
+    <tr><td><b>Prompt length</b></td><td>Long prompts accepted; exact ceiling varies by provider</td><td>Same</td><td><b>16,000 tokens</b></td></tr>
+    <tr><td><b>Aspect ratios</b></td><td>21:9 · 16:9 · 4:3 · 1:1 · 3:4 · 9:16 · adaptive</td><td>Not separately verified</td><td>Not in the material we verified</td></tr>
+    <tr><td><b>Output</b></td><td>MP4 / MOV</td><td>MP4 / MOV</td><td>Not in the material we verified</td></tr>
+  </table>
+  <p><b>About quality scores:</b> there aren't any yet. As of 19-21 December, neither model had a row on an independent leaderboard, so the "9.2 vs 8.7 for motion coherence" tables already circulating are invented. Both companies' launch films look excellent, which is what launch films are for. Judge quality on your own shot, with your own references — that costs a few dollars and tells you more than any ranking.</p>
+
+  <h2>What a finished clip actually costs</h2>
+  <p>These are provider list costs, before whatever margin a reseller adds, because that's the only fair way to compare models. Seedance figures are BytePlus list without video input at 16:9; Runware is a fraction higher ($0.255 / $0.627 / $1.019 a second). Kling's numbers need a caveat in bold: <b>they're a subscriber promotion running through 21 December 2026</b>, from $0.014 a second for drafts and $0.072 a second at 1080p. Expect them to move, and don't build a budget on a launch promo.</p>
+  <table>
+    <tr><th>Finished clip</th><th>5 seconds</th><th>12 seconds</th><th>30 seconds</th></tr>
+    <tr><td><b>Kling 4.5 draft, 480p</b> (promo)</td><td>$0.07</td><td>$0.17</td><td>$0.42</td></tr>
+    <tr><td><b>Kling 4.5 final, 1080p</b> (promo)</td><td>$0.36</td><td>$0.86</td><td>$2.16</td></tr>
+    <tr><td>Seedance 2.6 Flash, 720p</td><td>$0.51</td><td>$1.22</td><td>$3.06</td></tr>
+    <tr><td>Seedance 2.6 Flash, 1080p</td><td>$1.02</td><td>$2.45</td><td>$6.12</td></tr>
+    <tr><td>Seedance 2.6 flagship, 720p</td><td>$1.27</td><td>$3.04</td><td>$7.59</td></tr>
+    <tr><td>Seedance 2.6 flagship, 1080p</td><td>$3.11</td><td>$7.46</td><td>$18.66</td></tr>
+    <tr><td>Seedance 2.6 flagship, 4K</td><td>$5.06</td><td>$12.13</td><td>$30.33</td></tr>
+  </table>
+  <p>The gap isn't subtle. Even allowing for the promo ending, a Kling draft is the cheapest way to find out whether an idea moves properly, and Seedance has no equivalent — its cheapest API attempt today is a short 720p flagship clip, and until Flash's API opens that stays true. That's a real weakness and there's no point dressing it up.</p>
+  <p>Two costs hide outside that table. Seedance bills reference video, editing and extending on input <em>plus</em> output duration, so a 5-second extension of a 20-second clip costs far more than five seconds — which is why our calculator doesn't quote them. And the true cost of any model is cost per <em>usable</em> clip, not cost per attempt. A model that holds your character's face on attempt two beats a cheaper one that needs nine attempts, and only your own shot can tell you which is which.</p>
+
+  <h2>Verdict by use case</h2>
+  <table>
+    <tr><th>You're making</th><th>Use</th><th>Why</th></tr>
+    <tr><td><b>Storyboards, previs, lots of attempts</b></td><td><b>Kling 4.5 draft</b></td><td>Cents per attempt at 480p. Nothing in the Seedance API competes with that.</td></tr>
+    <tr><td><b>A single long take over 30s</b></td><td><b>Kling 4.5</b></td><td>45s ceiling against 30s. If the shot is the point, length is the feature.</td></tr>
+    <tr><td><b>Short drama with dialogue</b></td><td><b>Seedance 2.6</b></td><td>Native speech with lip-sync, and 30 image references to hold a cast and wardrobe together across beats.</td></tr>
+    <tr><td><b>Product ads</b></td><td><b>Seedance 2.6</b></td><td>Lock the exact product with <code>@Image1</code>, keep the label legible, finish at 4K for crops.</td></tr>
+    <tr><td><b>One campaign, many languages</b></td><td><b>Seedance 2.6</b></td><td>Eleven speech languages from one presenter reference and one script.</td></tr>
+    <tr><td><b>4K delivery, big screens, heavy crops</b></td><td><b>Seedance 2.6</b></td><td>Kling 4.5 tops out at 1080p. There's no contest to have.</td></tr>
+    <tr><td><b>Very long, detailed direction</b></td><td><b>Kling 4.5</b></td><td>16,000-token prompts, if your process really is a full shooting script.</td></tr>
+    <tr><td><b>Social volume on a budget</b></td><td><b>Flash, when it lands</b></td><td>$0.102/s at 720p with native audio — but check the <a href="../seedance-2-6-flash/">API status</a> first, it wasn't open on 21 Dec.</td></tr>
+  </table>
+  <p>Plenty of working pipelines will use both, and that's not indecision. Draft the movement in Kling where attempts are nearly free, then take the prompt that worked — with its timing already proven — and finish it in Seedance with your real references, dialogue and sound. The <a href="../seedance-2-6-prompts/">prompt builder</a> writes the second half of that pipeline, and it's free, with no account.</p>
+
+  <h2>What would change this verdict</h2>
+  <ul>
+    <li><b>Flash's API opening.</b> That gives Seedance a real iteration tier at $0.102/s and narrows Kling's draft advantage, though 480p drafts stay cheaper.</li>
+    <li><b>Kling's promo ending and the full 4.5 shipping.</b> Preview specs and launch prices both move; 4K or a reference system in the full release would rewrite the table.</li>
+    <li><b>An independent leaderboard row for either.</b> Until then, quality claims — including any we might be tempted to make — are opinions.</li>
+  </ul>
+
+  <h2>FAQ</h2>
+  <div class="faq">
+    <details><summary>Is Seedance 2.6 better than Kling 4.5?</summary><p>For 4K, references and dialogue, yes, on verified specs alone. For length and cheap drafts, Kling is better and it isn't close. Anyone giving you a single winner is selling one of them.</p></details>
+    <details><summary>Why doesn't Seedance 2.6 have a draft mode?</summary><p>The API simply doesn't offer one, and there's no 480p tier to improvise it with. Flash is ByteDance's answer to the same problem, which is why its API date matters more than it might look.</p></details>
+    <details><summary>Can I use the same prompt in both?</summary><p>The shot description and timing transfer well. The <code>@Image1</code> reference syntax and the "Sound:" line are Seedance conventions, so expect to adapt those parts rather than paste blindly.</p></details>
+  </div>
+</div></article>
+</div>
+
+<footer><div class="wrap" style="padding-bottom:0">
+  <nav>
+    <a href="../">Workbench</a>
+    <a href="../seedance-2-6-prompts/">Prompt builder &amp; templates</a>
+    <a href="../seedance-2-6-flash/">Seedance 2.6 Flash</a>
+    <a href="./">Seedance 2.6 vs Kling 4.5</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../terms/">Terms</a>
+  </nav>
+  <p>An independent tool, not affiliated with ByteDance or Kuaishou. Seedance belongs to ByteDance and Kling belongs to Kuaishou; names are used here only to identify the models being compared. Specs and prices checked 21 December 2026, and both companies can change them tomorrow.</p>
+</div></footer>
+<script src="../config.js"></script>
+<script src="../analytics.js"></script>
+<script src="../ui.js"></script>
+</body>
+</html>

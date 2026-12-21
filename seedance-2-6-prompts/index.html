@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seedance 2.6 Prompts - Free @Image Prompt Builder &amp; Templates</title>
+<meta name="description" content="Build correct Seedance 2.6 prompts free, with no account: @Image1/@Video1/@Audio1 reference numbering, shot timing that adds up, dialogue with language and lip-sync, camera moves, sound and negatives. Plus original templates for ads, short drama, dance and UGC.">
+<!-- TODO at launch: set the real domain in config.js, then add canonical + og:url here. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Seedance 2.6 Prompt Builder - @Image references done right">
+<meta property="og:description" content="Free builder for Seedance 2.6: reference numbering, shot timing, 11-language dialogue, camera moves and sound. No account, no API key, nothing uploaded.">
+<meta property="og:image" content="../og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Seedance 2.6 Prompt Builder",
+"applicationCategory":"MultimediaApplication","operatingSystem":"Any browser",
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+"description":"Free browser tool that assembles Seedance 2.6 prompts with correct @Image, @Video and @Audio reference numbering, shot timing, dialogue, camera moves and negative constraints."}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="top">
+  <a class="logo" href="../">seedance<em>2.6</em></a>
+  <a href="../#examples">Examples</a>
+  <a href="../#workbench">Price a clip</a>
+  <a href="../seedance-2-6-flash/">Flash</a>
+  <a href="../seedance-2-6-vs-kling-4-5/">vs Kling 4.5</a>
+  <a class="navcta" href="../seedance-2-6-prompts/">Build my prompt — free</a>
+</nav>
+
+<header class="hero" style="padding-bottom:24px">
+  <span class="pill"><i></i> Free · no account · runs in your browser</span>
+  <div class="hero-grid"><h1>Seedance 2.6 <span class="grey">prompt builder</span></h1>
+  <div class="hero-side"><p>References numbered right, shots that add up, dialogue with lip-sync. The bookkeeping is the computer's job.</p><a class="btn" href="#builder">Start building ↓</a></div></div>
+</header>
+
+<section class="card" id="builder">
+  <h2>1 · The clip</h2>
+  <div class="row">
+    <div>
+      <label class="f" for="bDuration">Duration — <span id="bDurationOut">12 seconds</span></label>
+      <input id="bDuration" type="range" min="4" max="30" step="1" value="12">
+    </div>
+    <div>
+      <label class="f" for="bRes">Resolution you're aiming at</label>
+      <select id="bRes"><option value="720p" selected>720p</option><option value="1080p">1080p</option><option value="4k">4K</option></select>
+    </div>
+  </div>
+  <label class="f" for="bScene">Scene — where we are, what the light is doing</label>
+  <textarea id="bScene" style="min-height:72px"></textarea>
+</section>
+
+<section class="card">
+  <h2>2 · References</h2>
+  <p class="hint">30 images, 10 videos, 10 audio. Tags renumber themselves as you edit.</p>
+  <div id="refList"></div>
+  <button class="btn ghost small" id="addRef" type="button">+ Add a reference</button>
+</section>
+
+<section class="card">
+  <h2>3 · Shots</h2>
+  <p class="hint">One action per shot. Timecodes are calculated — and checked — for you.</p>
+  <div id="shotList"></div>
+  <button class="btn ghost small" id="addShot" type="button">+ Add a shot</button>
+</section>
+
+<section class="card">
+  <h2>4 · Dialogue, sound and style</h2>
+  <p class="hint">Eleven languages, lip-sync included. Keep lines short.</p>
+  <div id="lineList"></div>
+  <button class="btn ghost small" id="addLine" type="button">+ Add a line of dialogue</button>
+  <label class="f" for="bSound">Sound — effects, ambience, music</label>
+  <input id="bSound" type="text" placeholder="rain on a tin roof, a kettle clicking off, no music">
+  <label class="f" for="bStyle">Style</label>
+  <input id="bStyle" type="text" placeholder="Photoreal, 35mm, shallow depth of field, warm practicals">
+  <label class="f">Keep out of the frame</label>
+  <label class="check"><input type="checkbox" class="neg" value="No text, no watermark, no subtitles" checked><span>No text, watermark or subtitles</span></label>
+  <label class="check"><input type="checkbox" class="neg" value="No extra people entering the frame"><span>No extra people</span></label>
+  <label class="check"><input type="checkbox" class="neg" value="No morphing faces, no extra limbs, hands stay anatomically correct" checked><span>No morphing faces or extra limbs</span></label>
+  <label class="check"><input type="checkbox" class="neg" value="No camera shake, no sudden zooms"><span>No camera shake or sudden zooms</span></label>
+  <label class="check"><input type="checkbox" class="neg" value="No slow motion"><span>No slow motion</span></label>
+  <label class="f" for="bNegExtra">Anything else to exclude</label>
+  <input id="bNegExtra" type="text" placeholder="no hands, no second bottle">
+</section>
+
+<section class="card">
+  <h2>Your prompt</h2>
+  <pre id="bOut"></pre>
+  <p class="hint"><span id="bChars"></span><br><b id="bCost"></b></p>
+  <div class="notice" id="bWarnings" hidden></div>
+  <div class="btnrow">
+    <button class="btn" id="bCopy" type="button">Copy prompt</button>
+    <button class="btn ghost" id="bSend" type="button">Send to the workbench</button>
+    <button class="btn ghost" id="bDownload" type="button">Download .txt</button>
+    <button class="btn ghost" id="bClear" type="button">Start over</button>
+  </div>
+</section>
+
+<article class="prose" style="margin-top:72px"><div class="cols" style="max-width:860px">
+  <h2>How @Image, @Video and @Audio actually work</h2>
+  <p>Seedance 2.6 doesn't have a "character slot" or a "style slot". It has three arrays — reference images, reference videos, reference audio — and the prompt addresses them by position. The first image you send is <code>@Image1</code>, the first video is <code>@Video1</code>, the first audio clip is <code>@Audio1</code>. That's the whole system, and it's more powerful than it looks, because it means the <em>prompt</em> decides what each file is for. The same photograph can be a face to preserve exactly, a wardrobe reference, or just a colour palette, depending on the sentence you attach it to.</p>
+  <p>Which leads to the rule that matters most: <b>if you don't name it, you haven't really sent it.</b> Uploading a character sheet and writing "a woman walks into a bar" gets you a woman who vaguely resembles your sheet for the first second. Writing "the woman from @Image1, same face, hair and red coat in every frame, walks into a bar" is a different instruction entirely. Name every reference once, early, with what must stay true about it — then refer to it by its tag in the shots.</p>
+  <table>
+    <tr><th>Reference</th><th>Flagship</th><th>Flash</th><th>What people use it for</th></tr>
+    <tr><td><code>@Image1…</code></td><td><b>30</b></td><td>10</td><td>Faces, wardrobe, products, locations, style frames, storyboards</td></tr>
+    <tr><td><code>@Video1…</code></td><td><b>10</b></td><td>5</td><td>Camera movement, choreography, performance timing to copy</td></tr>
+    <tr><td><code>@Audio1…</code></td><td><b>10</b></td><td>5</td><td>A voice to match, a music bed to cut against, beat timing</td></tr>
+  </table>
+  <p>Two practical warnings. Reference video and audio are billed on input plus output duration by the provider, so a long reference clip is expensive even when the output is short — trim references to the part that matters. And faces are a policy area, not just a technical one: media containing real people may need review on some providers, and using somebody's likeness without their agreement is a problem no prompt fixes.</p>
+
+  <h2>Five habits that save money</h2>
+  <ol>
+    <li><b>Timecode the shots, and make them add up.</b> Asking for four beats in a five-second clip gets you a blur. Twelve seconds with [0-4s], [4-8s], [8-12s] gets you three readable beats. If a beat needs a reaction, give the reaction its own shot — models are bad at inventing pauses.</li>
+    <li><b>Write the sound.</b> Audio is included in the per-second price, so a silent prompt isn't thrift, it's a coin toss. One "Sound:" sentence covering ambience, the one effect that must land, and whether there's music does most of the work.</li>
+    <li><b>Keep dialogue short and give it room.</b> One line per shot, in quotes, with the language and delivery stated. Silence is a legitimate choice for the other character, and saying "no dialogue" for them stops the model filling the gap with gibberish.</li>
+    <li><b>Rehearse at 720p, finish at the size you need.</b> 720p is $0.253 a second and 4K is $1.011. There's no draft mode in the 2.6 API, so your draft tier is a shorter 720p clip — or Flash, once its API opens.</li>
+    <li><b>Say what isn't there.</b> "No text, no watermark, no subtitles" is the highest-value sentence in most prompts. Product work usually wants "no hands" and "no second product" as well, because the model loves a spare bottle.</li>
+  </ol>
+
+  <h2>Templates</h2>
+  <p>Original templates, written for this page. Copy one, swap the specifics, keep the structure — the structure is the part that's doing the work.</p>
+
+  <h3>Product ad</h3>
+  <div class="prompt-card">
+    <h3>Hero reveal, label stays readable</h3>
+    <p class="meta">1 product image · 8s · 1080p 16:9 · about $4.98 at list</p>
+    <details><summary>Read the template</summary><pre id="t1">A dark studio with one soft key light and a seamless backdrop.
+
+The product from @Image1, unchanged in shape, colour and lettering, label legible in every frame.
+
+[0-3s] Extreme close-up on a surface detail — condensation, stitching, brushed metal. Camera: extreme close-up on detail. [3-6s] The camera pulls back and orbits a quarter turn as the backlight rises. Camera: orbit a quarter turn. [6-8s] It settles into a clean hero frame with negative space on the right for copy. Camera: static tripod.
+
+Sound: one low piano note and quiet studio air, no music swell.
+
+Photoreal commercial photography, crisp reflections, controlled highlights.
+
+No text, no watermark, no subtitles, no hands, no second product.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t1" type="button">Copy template</button></div>
+  </div>
+  <div class="prompt-card">
+    <h3>Product in use, hands only</h3>
+    <p class="meta">1 product image · 10s · 720p 9:16 · about $2.53 at list</p>
+    <details><summary>Read the template</summary><pre id="t2">A sunlit bathroom shelf in the morning, real and slightly imperfect.
+
+The jar from @Image1, same lid, glass and lettering throughout.
+
+[0-3s] A hand enters frame and picks @Image1 up off the shelf. Camera: static tripod. [3-7s] The lid twists off with a soft click and two fingers scoop a small amount of cream. Camera: close-up on the face. [7-10s] The jar goes back on the shelf, lid on, light catching the glass. Camera: slow push in.
+
+Sound: the click of the lid, running water stopping, birds outside an open window.
+
+Natural light, real skin and real surfaces, no studio gloss.
+
+No text, no watermark, no subtitles, no face in frame, hands stay anatomically correct.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t2" type="button">Copy template</button></div>
+  </div>
+
+  <h3>Short drama</h3>
+  <div class="prompt-card">
+    <h3>Insult, object reveal, power ending</h3>
+    <p class="meta">2 character images + 1 prop image · 15s · 720p 9:16 · about $3.80 at list</p>
+    <details><summary>Read the template</summary><pre id="t3">A glass-walled boardroom at dusk, the city going blue behind it.
+
+The woman from @Image1, same face, hair and tailored black blazer in every frame. The man from @Image2, same face and grey suit in every frame. The leather folder from @Image3, same clasp and embossing throughout.
+
+[0-4s] @Image2 laughs and pushes @Image3 back across the table without opening it. Camera: medium wide, static. [4-9s] @Image1 doesn't react. She opens @Image3 herself and turns the first page toward him. Camera: slow push in. [9-12s] His laugh dies as he reads. No dialogue from him. Camera: close-up on the face. [12-15s] She stands, takes @Image3, and walks past camera while he stays seated. Camera: tracking alongside.
+
+@Image1 says in English, quiet and level, with accurate lip-sync: "Read the second page."
+
+Sound: a folder on polished wood, air conditioning, one low string note at twelve seconds.
+
+Photoreal, shallow depth of field, cool dusk light with warm practicals.
+
+No text, no watermark, no subtitles, no extra people entering the frame.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t3" type="button">Copy template</button></div>
+  </div>
+  <div class="prompt-card">
+    <h3>Two-hander in another language</h3>
+    <p class="meta">2 character images · 12s · 720p 9:16 · about $3.04 at list · swap the language freely</p>
+    <details><summary>Read the template</summary><pre id="t4">A small ramen counter late at night, steam in the air, one cook and one customer.
+
+The cook from @Image1, same face, headband and apron in every frame. The customer from @Image2, same face and rain-soaked coat in every frame.
+
+[0-4s] @Image2 sits down, dripping, and looks at the empty counter. Camera: static tripod. [4-8s] @Image1 sets a bowl down in front of him without being asked. Camera: rack focus. [8-12s] @Image2 looks up, surprised, then bows his head over the steam. Camera: slow push in.
+
+@Image1 says in Japanese, warm and unhurried, with accurate lip-sync: "いつもの、もう作ってあるよ。"
+
+Sound: rain on the awning, broth bubbling, a bowl on wood, no music.
+
+Photoreal, warm tungsten against blue night, steam catching the light.
+
+No text, no watermark, no subtitles.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t4" type="button">Copy template</button></div>
+  </div>
+
+  <h3>Dance and action</h3>
+  <div class="prompt-card">
+    <h3>Choreography from a reference clip</h3>
+    <p class="meta">1 character image + 1 reference video · 10s · 720p 9:16 · reference video is billed on input plus output</p>
+    <details><summary>Read the template</summary><pre id="t5">An empty rehearsal studio with a sprung wooden floor and tall windows.
+
+The dancer from @Image1, same face, hair and outfit in every frame. The choreography and timing from @Video1, copied beat for beat, but performed by @Image1 in this studio.
+
+[0-10s] One unbroken shot. She performs the full phrase from @Video1 at its original tempo, travelling across the floor and finishing facing camera. Camera: tracking alongside, keeping her whole body in frame.
+
+Sound: the music from the reference, plus shoes on wood and her breathing.
+
+Photoreal, daylight only, no stage lighting.
+
+No text, no watermark, no subtitles, no cuts, no slow motion, no extra limbs.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t5" type="button">Copy template</button></div>
+  </div>
+  <div class="prompt-card">
+    <h3>Long-take action, no references</h3>
+    <p class="meta">No references · 20s · 720p 16:9 · about $4.98 at list · this is what 30s is for</p>
+    <details><summary>Read the template</summary><pre id="t6">A mountain bike trail through pine forest in late afternoon, dust and long shadows.
+
+[0-20s] A single unbroken shot with no cuts. The camera dives after the rider down a series of switchbacks, threads between two pines, drops with her off a rock ledge, then sweeps out wide as the trail opens onto a ridge with the valley below. Camera: FPV drone dive, smooth, never losing her.
+
+Sound: tyres on loose dirt changing pitch with speed, the freewheel buzzing on the coasts, wind, her breathing.
+
+Photoreal, warm backlight through dust, real motion blur.
+
+No text, no watermark, no subtitles, no slow motion, the bike stays one bike.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t6" type="button">Copy template</button></div>
+  </div>
+
+  <h3>UGC and talking head</h3>
+  <div class="prompt-card">
+    <h3>Phone-in-hand review</h3>
+    <p class="meta">1 character image · 10s · 720p 9:16 · about $2.53 at list</p>
+    <details><summary>Read the template</summary><pre id="t7">A bright small kitchen, morning, filmed on a phone at arm's length.
+
+The woman from @Image1, same face and hair throughout, no beauty filter, real skin texture.
+
+[0-3s] She leans into frame and holds the product up beside her face. Camera: handheld, slight drift. [3-8s] She talks straight to the lens, turning the product once to catch the light. Camera: handheld, slight drift. [8-10s] A small shrug and a grin, like she's not overselling it. Camera: handheld, slight drift.
+
+@Image1 says in English, upbeat and natural, with accurate lip-sync: "Three weeks in, and this is honestly what my mornings look like now."
+
+Sound: her voice close to the phone mic, a fridge hum, a lid clicking.
+
+Natural window light, phone camera look, deliberately unpolished.
+
+No captions, no text, no watermark, no studio lighting.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t7" type="button">Copy template</button></div>
+  </div>
+  <div class="prompt-card">
+    <h3>One script, eleven markets</h3>
+    <p class="meta">1 character image · 8s each · 720p 9:16 · about $2.02 a language</p>
+    <details><summary>Read the template</summary><pre id="t8">A plain warm-grey studio backdrop, soft frontal light, nothing to distract from the speaker.
+
+The presenter from @Image1, same face, hair and outfit in every frame.
+
+[0-8s] Locked-off medium close-up. She delivers the line to camera with one natural hand gesture in the middle, then holds a small smile for the last second so the edit has somewhere to cut. Camera: static tripod.
+
+@Image1 says in Korean, clear and friendly, with accurate lip-sync: "이걸로 아침 루틴이 5분으로 줄었어요."
+
+Sound: clean voice, quiet room tone, no music — music goes on in the edit.
+
+Photoreal, even skin tones, no colour cast.
+
+No text, no watermark, no subtitles.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t8" type="button">Copy template</button></div>
+  </div>
+  <p>That last one is the quiet commercial case for 2.6. Eleven speech languages with lip-sync means one approved script and one presenter reference can become eleven market versions, and at about $2 each the whole set costs less than a single reshoot. Keep the backdrop, framing and outfit identical across versions and they cut together as one campaign.</p>
+
+  <h2>FAQ</h2>
+  <div class="faq">
+    <details><summary>Is the builder really free?</summary><p>Yes, and it isn't a trial of anything. It runs in your browser, there's no account, and the prompt you build isn't sent anywhere. Use it here, then run the prompt wherever you have credits — wherever you like.</p></details>
+    <details><summary>Do timecodes actually work, or is it superstition?</summary><p>They're a strong hint, not an edit decision list. The model treats [0-4s] and [4-8s] as pacing guidance and usually lands close, which is much better than a paragraph of beats with no timing at all. What they definitely do is force you to notice when you've asked for six beats in five seconds.</p></details>
+    <details><summary>How many references should I actually use?</summary><p>Fewer than fifty. Two characters, a prop and a location covers most drama; one product shot covers most ads. Every extra reference is another thing the model has to reconcile, and contradictory references — two photos of "the same" character in different light and hair — are a common cause of drift.</p></details>
+    <details><summary>Which languages have lip-sync?</summary><p>Chinese, English, Spanish, Indonesian, Malay, Thai, Arabic, Portuguese, Vietnamese, Japanese and Korean. Write the line in the target language itself rather than asking for a translation in the prompt.</p></details>
+  </div>
+</div></article>
+</div>
+
+<footer><div class="wrap" style="padding-bottom:0">
+  <nav>
+    <a href="../">Workbench</a>
+    <a href="./">Prompt builder &amp; templates</a>
+    <a href="../seedance-2-6-flash/">Seedance 2.6 Flash</a>
+    <a href="../seedance-2-6-vs-kling-4-5/">Seedance 2.6 vs Kling 4.5</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../terms/">Terms</a>
+  </nav>
+  <p>An independent tool, not affiliated with, endorsed by, or connected to ByteDance, Volcano Engine, BytePlus, Dreamina or CapCut. Seedance is ByteDance's model and trademark. Prompts you build here stay in your browser.</p>
+</div></footer>
+<script src="../config.js"></script>
+<script src="../pricing.js"></script>
+<script src="../shared.js"></script>
+<script src="../analytics.js"></script>
+<script src="../prompts.js"></script>
+<script src="../ui.js"></script>
+</body>
+</html>
