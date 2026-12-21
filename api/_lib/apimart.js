@@ -94,9 +94,9 @@ async function submit(key, job) {
   const task = Array.isArray(data.data) ? data.data[0] : null;
   if (!ok || !task || !task.task_id) {
     const msg = (data.error && data.error.message) || data.message || `APIMart said ${status}.`;
-    return { ok: false, status, message: String(msg).slice(0, 300) };
+    return { ok: false, status, message: String(msg).slice(0, 300), raw: data };
   }
-  return { ok: true, taskId: String(task.task_id), providerStatus: task.status || "submitted" };
+  return { ok: true, taskId: String(task.task_id), providerStatus: task.status || "submitted", raw: data };
 }
 
 async function poll(key, taskId) {
@@ -105,11 +105,17 @@ async function poll(key, taskId) {
   const d = data.data || {};
   const video = d.result && Array.isArray(d.result.videos) && d.result.videos[0];
   const url = video && (Array.isArray(video.url) ? video.url[0] : video.url);
+  const image = d.result && Array.isArray(d.result.images) && d.result.images[0];
+  const imageURL = image && (Array.isArray(image.url) ? image.url[0] : image.url);
   return {
     ok: true,
     status: d.status || "processing",
     progress: Number.isFinite(Number(d.progress)) ? Number(d.progress) : null,
     videoURL: url || null,
+    imageURL: imageURL || null,
+    // Full provider payload. status.js only forwards this to a caller
+    // holding the owner token; it's for verifying model and billing.
+    raw: d,
     lastFrameURL: (d.result && d.result.last_frame_url) || null,
     cost: Number.isFinite(Number(d.cost)) ? Number(d.cost) : null,
     creditsCost: Number.isFinite(Number(d.credits_cost)) ? Number(d.credits_cost) : null,
@@ -134,7 +140,7 @@ async function spendTodayUSD(key) {
   const start = Math.floor((now.getTime() - (sh.getTime() - midnightSh.getTime())) / 1000);
   const q = new URLSearchParams({
     start: String(start), end: String(Math.floor(now.getTime() / 1000) + 1),
-    models: "seedance-2-6,seedance-2-5-flash", scope: "key", tz: "Asia/Shanghai"
+    models: "seedance-2-6,seedance-2-5-flash,seedream-5-0-flash", scope: "key", tz: "Asia/Shanghai"
   });
   try {
     const { ok, data } = await call(key, "GET", "/usage?" + q.toString());
@@ -144,4 +150,22 @@ async function spendTodayUSD(key) {
   } catch { return null; }
 }
 
-module.exports = { MODELS, submit, poll, spendTodayUSD, translateTags };
+// Seedream image, verified on apimart.ai/zh/model/seedream-5-0-flash
+// (2026-12-21): POST /v1/images/generations {model:"seedream-5-0-flash",
+// prompt, size?, resolution?:"1K"|"1.5K"|"2K", image_urls?, output_format?}
+// Async like video: poll GET /v1/tasks/{task_id}, image at
+// result.images[0].url[0], results kept 72h, failures refunded.
+// 0.144 Credits/image at every size; reference images don't add cost.
+async function submitImage(key, job) {
+  const body = { model: "seedream-5-0-flash", prompt: job.prompt,
+    size: job.ratio || "16:9", resolution: job.resolution || "1.5K", output_format: "png" };
+  const { ok, status, data } = await call(key, "POST", "/images/generations", body);
+  const task = Array.isArray(data.data) ? data.data[0] : (data.data && data.data.task_id ? data.data : null);
+  if (!ok || !task || !task.task_id) {
+    const msg = (data.error && data.error.message) || data.message || `APIMart said ${status}.`;
+    return { ok: false, status, message: String(msg).slice(0, 300), raw: data };
+  }
+  return { ok: true, taskId: String(task.task_id), providerStatus: task.status || "submitted", raw: data };
+}
+
+module.exports = { MODELS, submit, submitImage, poll, spendTodayUSD, translateTags };

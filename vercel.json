@@ -1,8 +1,9 @@
 {
   "cleanUrls": false,
   "trailingSlash": true,
-  "functions": { "api/generate.js": { "maxDuration": 30 }, "api/status.js": { "maxDuration": 15 } },
+  "functions": { "api/generate.js": { "maxDuration": 30 }, "api/status.js": { "maxDuration": 15 }, "api/image.js": { "maxDuration": 30 } },
   "headers": [
-    { "source": "/api/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+    { "source": "/api/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
+    { "source": "/owner/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
   ]
 }

@@ -75,12 +75,7 @@ async function claimFreeImages(_account, _req, _count) {
   return { ok: false, reason: "Free images need accounts, and accounts aren't open yet." };
 }
 
-function ownerTest(req) {
-  const expected = process.env.OWNER_TEST_TOKEN || "";
-  const given = String(req.headers["x-owner-token"] || "");
-  if (expected.length < 24 || given.length !== expected.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected));
-}
+const ownerTest = require("./_lib/owner.js").isOwner;
 function bad(res, status, message) { return res.status(status).json({ error: true, message }); }
 
 module.exports = async (req, res) => {
@@ -166,7 +161,9 @@ module.exports = async (req, res) => {
     // APIMart doesn't charge for a refused submission. TODO: refund(ref)
     // once the ledger exists; until then no account can reach this line.
     console.log("SD26_JOB " + JSON.stringify({ event: "submit_refused", ref, model, resolution, duration, estimatedUSD, providerStatus: out.status }));
-    return bad(res, 502, "The provider refused the job, so nothing was charged. " + out.message);
+    return res.status(502).json({ error: true, charged: false,
+      message: "The provider refused the job, so nothing was charged. " + out.message,
+      providerStatus: out.status, raw: isOwner ? out.raw : undefined });
   }
 
   inFlight.set(out.taskId, { usd: estimatedUSD, ts: Date.now() });
@@ -175,5 +172,6 @@ module.exports = async (req, res) => {
   console.log("SD26_JOB " + JSON.stringify({ event: "submitted", ref, taskId: out.taskId, model, resolution,
     duration, refs: images.length, estimatedUSD, credits, owner: isOwner, spentTodayUSD: spent }));
   return res.status(202).json({ job, taskId: out.taskId, status: "processing", credits, estimatedUSD,
+    raw: isOwner ? out.raw : undefined,
     message: "Poll /api/status?job=<job> every 5-10 seconds." });
 };

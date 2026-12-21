@@ -22,7 +22,7 @@ writeFileSync(new URL("./sitemap.xml", import.meta.url),
   `\n</urlset>\n`);
 
 writeFileSync(new URL("./robots.txt", import.meta.url),
-  `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${domain}/sitemap.xml\n`);
+  `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /owner/\n\nSitemap: ${domain}/sitemap.xml\n`);
 
 writeFileSync(new URL("./llms.txt", import.meta.url),
 `# Seedance 2.6 Video Generator

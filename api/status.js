@@ -14,6 +14,7 @@
 "use strict";
 const apimart = require("./_lib/apimart.js");
 const jobs = require("./_lib/jobs.js");
+const { isOwner } = require("./_lib/owner.js");
 
 module.exports = async (req, res) => {
   const key = process.env.APIMART_API_KEY;
@@ -23,6 +24,7 @@ module.exports = async (req, res) => {
   const d = jobs.verify((req.query && req.query.job) || "");
   if (!d) return res.status(400).json({ error: true, message: "That isn't a job this site submitted, or it's more than a day old." });
 
+  const owner = isOwner(req);
   let r;
   try { r = await apimart.poll(key, d.taskId); }
   catch { return res.json({ status: "processing", message: "Couldn't reach the provider just now; the job may still be running." }); }
@@ -34,8 +36,10 @@ module.exports = async (req, res) => {
       deltaUSD: r.cost == null ? null : Number((r.cost - d.estimatedUSD).toFixed(6)),
       creditsCost: r.creditsCost, completionTokens: r.completionTokens, creditsCharged: d.credits,
       trial: !!d.trial, owner: !!d.owner }));
-    if (!r.videoURL) return res.json({ status: "processing", message: "Completed, but the video URL hasn't appeared yet. Poll again." });
-    return res.json({ status: "success", videoURL: r.videoURL, lastFrameURL: r.lastFrameURL,
+    if (!r.videoURL && !r.imageURL) return res.json({ status: "processing", raw: owner ? r.raw : undefined, message: "Completed, but the result URL hasn't appeared yet. Poll again." });
+    return res.json({ status: "success", videoURL: r.videoURL, imageURL: r.imageURL, lastFrameURL: r.lastFrameURL,
+      cost: r.cost, creditsCost: r.creditsCost, completionTokens: r.completionTokens,
+      estimatedUSD: d.estimatedUSD, raw: owner ? r.raw : undefined,
       note: "Provider URLs expire — download it now. 1080p and 4K are 10-bit H.265, so some browsers preview them as a black frame." });
   }
   if (r.status === "failed") {
@@ -45,7 +49,10 @@ module.exports = async (req, res) => {
     // TODO with the ledger: refund(d.ref), idempotently, before replying.
     // APIMart has already refunded us; keeping the user's credits anyway is
     // exactly the kind of thing that kills a small tool's reputation.
-    return res.json({ status: "error", message: r.errorMessage || "The provider reported a failure. Its reservation was refunded." });
+    return res.json({ status: "error", cost: r.cost, creditsCost: r.creditsCost,
+      refunded: r.cost === 0 || r.cost == null ? "APIMart refunds failed jobs in full; cost reported: " + r.cost : "Provider reported a non-zero cost despite failure — check the raw payload.",
+      raw: owner ? r.raw : undefined,
+      message: r.errorMessage || "The provider reported a failure. Its reservation was refunded." });
   }
-  return res.json({ status: "processing", progress: r.progress, providerStatus: r.status });
+  return res.json({ status: "processing", progress: r.progress, providerStatus: r.status, raw: owner ? r.raw : undefined });
 };

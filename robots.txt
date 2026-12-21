@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /owner/
 
 Sitemap: https://seedance-26-video-gpdc.vercel.app/sitemap.xml
