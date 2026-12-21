@@ -1,9 +1,9 @@
 // /api/auth — sign up, sign in, sign out, and who am I.
 //
 // GET returns what's open as well as who's asking, so the homepage can
-// tell the truth without a second request: when public generation is off
-// the workbench stays a free tool and says so, rather than showing a
-// Generate button that leads nowhere.
+// tell the truth without a second request. The generator is always the
+// first thing on the page; when public generation is off, this is how it
+// knows which pieces to name as missing instead of pretending to render.
 "use strict";
 const store = require("./_lib/store.js");
 const auth = require("./_lib/auth.js");
@@ -13,7 +13,14 @@ const PRICING = require("../pricing.js");
 async function state(req) {
   const open = publicOpen();
   const base = { publicGeneration: open, uploads: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
-    freeImages: PRICING.images.freePerAccount, user: null };
+    freeImages: PRICING.images.freePerAccount, user: null,
+    // Which pieces exist, never their values. The generator is visible
+    // before public generation opens, so it should be able to say exactly
+    // what's still being connected instead of a vague "coming soon".
+    setup: { database: store.available(),
+      uploads: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      publicSwitch: process.env.PUBLIC_GENERATION === "1",
+      provider: process.env.GENERATION_ENABLED === "1" && Boolean(process.env.APIMART_API_KEY) } };
   if (!open) return base;
   const user = await auth.currentUser(req);
   if (!user) return base;

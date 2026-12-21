@@ -4,71 +4,93 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seedance 2.6 Video Generator - Create 4K Videos with Native Audio</title>
-<meta name="description" content="Free tools for the Seedance 2.6 video generator, ByteDance's AI video model: build a paste-ready @Image prompt, see what the clip costs at APIMart, BytePlus, Runware, fal and Kling, and copy the API request. 4-30s up to 4K, native audio.">
+<meta name="description" content="The Seedance 2.6 video generator is right at the top of this page: ByteDance's AI video model, 4-30s up to 4K with native audio, a 2.5 Flash draft tier, five free Seedream images and exact credits before you click. Public generation isn't open yet; the prompt builder and provider calculator are free today.">
 <link rel="canonical" href="https://seedance-26-video-gpdc.vercel.app/">
 <meta property="og:url" content="https://seedance-26-video-gpdc.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Seedance 2.6 Video Generator - 4K Video with Native Audio">
-<meta property="og:description" content="4-30s, up to 4K, native synchronized audio, 50 references. What the clip costs at each provider, plus a free @Image prompt builder.">
+<meta property="og:description" content="Generate at the top of the page: 4-30s, up to 4K, native audio, exact credits before you click. Five images free, credits never expire.">
 <meta property="og:image" content="https://seedance-26-video-gpdc.vercel.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Seedance 2.6 Video Generator","applicationCategory":"MultimediaApplication","operatingSystem":"Any browser","description":"Independent workbench and free prompt builder for ByteDance's Seedance 2.6 video model: 4-30 second clips up to 4K with native synchronized audio, image references, and what the clip costs at each provider. The site does not render video."}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Seedance 2.6 Video Generator","applicationCategory":"MultimediaApplication","operatingSystem":"Any browser","description":"Independent Seedance 2.6 video generator: 4-30 second clips up to 4K with native synchronized audio, a Seedance 2.5 Flash draft tier, Seedream images and image references, with exact credit prices before generation. Public generation opens once checkout can deliver credits; the prompt builder and provider calculator are free."}
 </script>
 </head>
 <body>
 <div class="wrap">
 <nav class="top">
   <a class="logo" href="./">seedance<em>2.6</em></a>
+  <a href="#generator">Generate</a>
   <a href="#examples">Examples</a>
-  <a href="#workbench">Price a clip</a>
+  <a href="#workbench">Compare prices</a>
   <a href="pricing/">Pricing</a>
   <a href="seedance-2-6-flash/">Flash</a>
   <a href="seedance-2-6-vs-kling-4-5/">vs Kling 4.5</a>
-  <a class="navcta" href="seedance-2-6-prompts/">Build my prompt — free</a>
+  <a class="navcta" href="#generator">Generate</a>
 </nav>
 
-<header class="hero">
-  <span class="pill"><i></i> ByteDance Seedance 2.6 · API open since 18–19 Dec 2026</span>
-  <div class="hero-grid">
+<header class="hero gen-hero" id="generator">
+  <div class="gen-head">
     <h1>Seedance 2.6 <span class="grey">Video Generator</span></h1>
-    <div class="hero-side">
-      <p>Thirty seconds at 4K, sound and picture in one pass. This site doesn't render — it gives you the correct prompt and the honest price first.</p>
-      <a class="btn" href="seedance-2-6-prompts/">Build my prompt — free</a>
-      <ul class="ticks">
-        <li>@Image references that don't drift</li>
-        <li>Real prices at every provider</li>
-        <li>No account, nothing uploaded</li>
-      </ul>
-    </div>
+    <p class="gen-sub">Five images free. Video on credits that never expire.</p>
   </div>
 
-  <div class="film hero-film" style="background-image:url(assets/hero-perfume-poster.jpg)">
-    <video data-src="assets/hero-perfume.mp4" poster="assets/hero-perfume-poster.jpg" muted loop playsinline preload="none" aria-label="Illustration for the perfume product-ad prompt"></video>
-    <div class="promptbar">
-      <textarea id="heroPrompt" placeholder="Describe the shot — a perfume bottle on wet slate, mist, one piano note…"></textarea>
-      <div class="bar-row">
-        <span class="modelpill">Seedance 2.6 <span>4–30s · up to 4K</span></span>
-        <span class="spacer"></span>
-        <button class="btn small" id="heroGo" type="button">See what it costs ↓</button>
+  <div class="generator" id="generatorCard">
+    <div class="gen-controls">
+      <div class="gen-topline">
+        <div class="gen-models" id="heroModelSeg" role="group" aria-label="Model">
+          <button type="button" data-v="image" aria-pressed="false"><b>Image</b><small>Seedream · 5 free</small></button>
+          <button type="button" data-v="flagship" aria-pressed="true"><b>Seedance 2.6</b><small>65 credits/s</small></button>
+          <button type="button" data-v="draft" aria-pressed="false"><b>2.5 Flash</b><small>35 credits/s</small></button>
+        </div>
+        <span class="gen-status" id="genStatus"></span>
+      </div>
+
+      <textarea id="heroPrompt" aria-label="Prompt" placeholder="Describe the shot — picture and sound together. Name references as @Image1, @Image2…"></textarea>
+
+      <div class="gen-refs" id="heroRefsRow">
+        <label class="uploadbtn" id="heroDrop">+ References<input id="heroImgFile" type="file" accept="image/*" multiple></label>
+        <div class="refs gen-ref-list" id="heroRefs"></div>
+        <span class="hint" id="heroRefHint">Optional. A character, a product, a place.</span>
+      </div>
+
+      <div class="gen-settings">
+        <div>
+          <label class="f gen-label">Resolution</label>
+          <div class="seg" id="heroResSeg"><button type="button" data-v="480p" aria-pressed="false" hidden>480p</button><button type="button" data-v="720p" aria-pressed="true">720p</button><button type="button" data-v="1080p" aria-pressed="false">1080p</button><button type="button" data-v="4k" aria-pressed="false">4K</button><button type="button" data-v="1K" aria-pressed="false" hidden>1K</button><button type="button" data-v="1.5K" aria-pressed="false" hidden>1.5K</button><button type="button" data-v="2K" aria-pressed="false" hidden>2K</button></div>
+        </div>
+        <div>
+          <label class="f gen-label" for="heroRatio">Aspect</label>
+          <select id="heroRatio"><option>21:9</option><option selected>16:9</option><option>4:3</option><option>1:1</option><option>3:4</option><option>9:16</option></select>
+        </div>
+        <div class="gen-duration" id="heroDurationRow">
+          <label class="f gen-label" for="heroDuration">Duration — <span id="heroDurationOut">5 seconds</span></label>
+          <input id="heroDuration" type="range" min="4" max="30" step="1" value="5">
+        </div>
+      </div>
+      <p class="hint gen-limit" id="heroLimitHint"></p>
+
+      <div class="gen-buy">
+        <div class="gen-pricebox"><b id="genPrice">325 credits</b><span id="genPriceNote">$3.25 on the $5 pack</span></div>
+        <span class="gen-account" id="genAccount"></span>
+        <button class="btn gen-go" id="heroGenerate" type="button">Generate video</button>
+      </div>
+      <p class="hint gen-note" id="genNote">Exact credits, checked again on the server. Failures come back in full.</p>
+    </div>
+
+    <div class="gen-stage" id="genStage" aria-live="polite">
+      <div class="gen-empty">
+        <b>Your result lands here</b>
+        <p>Start with a free image. Use it as @Image1, and the video inherits your character.</p>
+        <button class="btn small ghost" id="genTryImage" type="button">Make a free image</button>
       </div>
     </div>
   </div>
-  <p class="film-note">Film on this page is our own illustration of each prompt — not Seedance 2.6 output. We haven't rendered on 2.6 yet, and we won't pass off anyone's launch film as ours.</p>
-  <div class="specrow">
-    <span class="pill"><b>720p / 1080p / 4K</b>&nbsp;24fps</span>
-    <span class="pill">Native audio · <b>11 languages</b></span>
-    <span class="pill">Up to <b>50 references</b></span>
-  </div>
+  <div id="genHistory"></div>
 </header>
 
-<div class="stats">
-  <div class="stat"><b>30<small>s</small></b><p>One unbroken take, dialogue and sound included.</p></div>
-  <div class="stat"><b>50</b><p>References per request — a cast, a product, a place.</p></div>
-  <div class="stat"><b>11</b><p>Speech languages with lip-sync, from one script.</p></div>
-</div>
 
 <section class="block" id="examples">
   <div class="head-row">
@@ -109,8 +131,8 @@
 
 <section class="block" id="workbench">
   <div class="head-row">
-    <h2 class="big">Know the price<br><span class="grey">before you render.</span></h2>
-    <p class="lede">Set the shot up exactly as you'd submit it. You'll see the providers' price and ours, side by side — no account needed for either.</p>
+    <h2 class="big">Our price, next to<br><span class="grey">everyone else's.</span></h2>
+    <p class="lede">This calculator follows the shot you set up at the top, and changing it here changes the generator too. Providers and us, side by side — no account needed to look.</p>
   </div>
   <div class="panel">
     <div class="work-grid">
@@ -152,20 +174,9 @@
     <pre id="outPrompt"></pre>
     <div class="btnrow">
       <button class="btn" id="copyPrompt" type="button">Copy prompt</button>
-      <button class="btn ghost" id="generateHere" type="button">I'd rather generate it here</button>
+      <a class="btn ghost" href="#generator">Generate it at the top ↑</a>
       <a class="btn ghost" href="seedance-2-6-prompts/">Build my prompt — free</a>
     </div>
-    <div class="notice info" id="intentPanel" hidden>
-      <b>Generation isn't open here yet.</b> The <a href="pricing/">prices are set</a> — five free images, packs from $5, credits that never expire — but checkout waits until we've run real jobs and credits can land the moment you pay. That click counted.
-      <p style="margin:12px 0 8px">One email if it opens? Nothing else, ever.</p>
-      <form id="emailForm" style="display:flex;gap:8px;flex-wrap:wrap">
-        <input id="email" type="email" placeholder="you@example.com" autocomplete="email" style="flex:1;min-width:200px;width:auto">
-        <button class="btn small" type="submit">Tell me when it opens</button>
-        <button class="btn small ghost" id="intentCopy" type="button">Just copy my prompt</button>
-      </form>
-      <p class="hint" id="emailStatus" role="status"></p>
-    </div>
-    <div id="studio" hidden></div>
     <details class="fold">
       <summary>Developer? The API request for this exact shot</summary>
       <p class="hint">APIMart's documented shape for <code>seedance-2-6</code>, checked 21 Dec 2026. Their reference tags are Chinese and images must be public URLs — both are handled in the snippet.</p>
@@ -176,18 +187,18 @@
 </section>
 
 <section class="block">
-  <h2 class="big">Three steps.<br><span class="grey">Two of them free.</span></h2>
+  <h2 class="big">Image first.<br><span class="grey">Then the clip.</span></h2>
   <p class="lede"></p>
   <div class="cards">
-    <div class="mini"><span class="n">01</span><h3>Build the prompt</h3><p>References numbered right, shots that add up, dialogue with lip-sync. Free, in your browser.</p></div>
-    <div class="mini"><span class="n">02</span><h3>Check the bill</h3><p>What this exact clip costs everywhere that has the model — including the three takes you'll really need.</p></div>
-    <div class="mini"><span class="n">03</span><h3>Render anywhere</h3><p>Paste it into Dreamina, or send the API request we've already written for you.</p></div>
+    <div class="mini"><span class="n">01</span><h3>Make a free image</h3><p>Five Seedream images per account, no card. Your character either looks right or they don't, and finding out costs nothing.</p></div>
+    <div class="mini"><span class="n">02</span><h3>Generate the clip</h3><p>Use that image as @Image1, pick the model and length, and see the exact credits before anything is charged.</p></div>
+    <div class="mini"><span class="n">03</span><h3>Or take it elsewhere</h3><p>The <a href="seedance-2-6-prompts/">prompt builder</a> and the provider calculator stay free, with the API request already written for you.</p></div>
   </div>
 </section>
 
 <section class="block" id="pricing">
   <div class="head-row">
-    <h2 class="big">Where to<br><span class="grey">actually generate.</span></h2>
+    <h2 class="big">Or generate<br><span class="grey">somewhere else.</span></h2>
     <p class="lede">We earn nothing from any of them. There isn't an affiliate link on this page.</p>
   </div>
   <div class="cards four">
@@ -202,20 +213,20 @@
   <h2 class="big">Questions</h2>
   <p class="lede"></p>
   <div class="faq">
-    <details open><summary>Can I generate a video here?</summary><p>No — this is a free tools site, and it says so up top rather than after a sign-up wall. If you'd rather generate here, press that button in the workbench; we're counting those clicks.</p></details>
+    <details open><summary>Can I generate a video here?</summary><p id="faqCanGenerate">The generator is the first thing on this page, and public generation isn't switched on yet. You can set up the exact shot, see the exact credits, and press Generate to leave an email for the day it opens — it won't pretend to render, and it won't take money before credits can land in an account.</p></details>
     <details><summary>How do @Image references work?</summary><p>The first image you send is <code>@Image1</code>, the second <code>@Image2</code>, up to 30. Numbering is per type. The mistake that ruins first attempts is uploading a character and never naming it in the prompt.</p></details>
     <details><summary>Does audio cost extra?</summary><p>No. Providers charge per second by resolution either way, so turning sound off saves nothing. Write it into the prompt.</p></details>
     <details><summary>What about Seedance 2.6 Flash?</summary><p>Live in Dreamina and CapCut, but its API isn't open anywhere we could verify. BytePlus says within about a week of 18-19 December, and APIMart's logged-in catalogue has no such model — this site briefly repeated the opposite claim and has corrected it. 720p and 1080p, 20 references. The <a href="seedance-2-6-flash/">Flash page</a> has the status and the maths.</p></details>
     <details><summary>Is there a free trial?</summary><p>Images, yes; video, no. New accounts will get five free Seedream images with no card, because an image costs us about 1.4¢ and your character either looks right or they don't. Four flagship video seconds cost about a dollar, so a free clip per sign-up gets farmed within a day — sites promising unlimited free 2.6 are burning money, running an older model, or about to stop. <a href="pricing/">Pricing</a> has the packs and every rate.</p></details>
     <details><summary>What will generation cost here?</summary><p>Credit packs from $5, with no subscription and credits that never expire. The flagship runs 65 credits a second at 720p and the 2.5 Flash draft tier 35, so a five-second flagship clip is 325 credits — $3.25 on the smallest pack, about what Pollo charges without the month-end expiry. Images are five credits after your five free ones. Failures are refunded automatically; a clip that succeeds but isn't to your taste is charged, because the provider billed us for it. <a href="pricing/">The pricing page</a> doesn't hide any of it behind a sign-up.</p></details>
-    <details><summary>What happens to my images?</summary><p>Nothing. They never leave your browser, and closing the tab erases them. The <a href="privacy/">privacy page</a> is specific about what we do count.</p></details>
+    <details><summary>What happens to my images?</summary><p>Reference images stay in your browser while you price and write. If you generate a video with them, they're uploaded to our storage at that moment so the provider can fetch them, because the provider won't accept files straight from a browser. The <a href="privacy/">privacy page</a> is specific about the rest.</p></details>
   </div>
 </section>
 
 <div class="final">
-  <h2>Your first clip starts<br><span class="grey">with a free prompt.</span></h2>
-  <p>Two minutes here beats three paid takes finding out your numbering was wrong.</p>
-  <a class="btn" href="seedance-2-6-prompts/">Build my prompt — free</a>
+  <h2>Start with<br><span class="grey">a free image.</span></h2>
+  <p>See your character before you pay for a second of video.</p>
+  <a class="btn" href="#generator">Open the generator</a>
 </div>
 
 <section class="prose"><div class="cols">
@@ -228,11 +239,12 @@
 </div></section>
 </div>
 
+<div id="modalRoot"></div>
 <footer><div class="wrap">
   <nav>
     <a href="./">Price a clip</a><a href="seedance-2-6-prompts/">Prompt builder</a>
     <a href="pricing/">Pricing</a><a href="seedance-2-6-flash/">Flash</a><a href="seedance-2-6-vs-kling-4-5/">vs Kling 4.5</a>
-    <a href="privacy/">Privacy</a><a href="terms/">Terms</a>
+    <a href="privacy/">Privacy</a><a href="terms/">Terms</a><a href="?owner=1#generator" class="ownerlink">Owner</a>
   </nav>
   <p>An independent tool, not affiliated with, endorsed by, or connected to ByteDance, Volcano Engine, BytePlus, Dreamina or CapCut. Seedance is ByteDance's model and trademark. Film on this site illustrates our prompts and is not Seedance output. Specs and prices checked 21 December 2026.</p>
 </div></footer>

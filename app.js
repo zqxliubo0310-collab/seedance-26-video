@@ -1,12 +1,15 @@
-// Homepage workbench — a free tool, not a generator.
-// Output is a paste-ready prompt, the APIMart request for it, and what the
-// clip costs at each provider that actually has the model. "Generate here"
-// is a demand signal: it says plainly that generation isn't open, offers
-// the prompt, and counts the click. No fake progress, no fake result.
+// One shared state for the homepage: the generator in the first screen
+// and the free calculator below it are two views of the same shot, so
+// changing either one changes the other. studio.js owns what Generate
+// does (accounts, credits, jobs); this file owns the settings, the
+// calculator, the paste-ready prompt and the API request.
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var state = { model: "flagship", resolution: "720p", ratio: "16:9", duration: 5, audio: true, images: [] };
+  // mode is what the generator makes; model stays the last VIDEO model,
+  // because the calculator below prices video even while Seedream is chosen.
+  var state = { mode: "flagship", model: "flagship", resolution: "720p",
+    imageResolution: "1.5K", ratio: "16:9", duration: 5, audio: true, images: [] };
   var calcTimer = null;
   function priced() {  // one calculator_use per burst of fiddling, not per pixel of slider
     clearTimeout(calcTimer);
@@ -26,38 +29,73 @@
       render(); priced();
     });
   }
-  seg("modelSeg", "model"); seg("resSeg", "resolution"); seg("ratioSeg", "ratio");
+  seg("resSeg", "resolution"); seg("ratioSeg", "ratio");
+  $("modelSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-v]"); if (!b) return;
+    state.model = state.mode = b.dataset.v; render(); priced();
+  });
+  $("heroModelSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-v]"); if (!b) return;
+    state.mode = b.dataset.v;
+    if (state.mode !== "image") state.model = state.mode;
+    render(); priced();
+  });
+  $("heroResSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-v]"); if (!b) return;
+    if (state.mode === "image") state.imageResolution = b.dataset.v; else state.resolution = b.dataset.v;
+    render(); priced();
+  });
+  $("heroRatio").addEventListener("change", function () { state.ratio = this.value; render(); priced(); });
   $("duration").addEventListener("input", function () { state.duration = Number(this.value); render(); priced(); });
+  $("heroDuration").addEventListener("input", function () { state.duration = Number(this.value); render(); priced(); });
   $("audio").addEventListener("change", function () { state.audio = this.checked; render(); });
-  $("prompt").addEventListener("input", render);
+  function setPrompt(v) { $("prompt").value = v; $("heroPrompt").value = v; }
+  $("prompt").addEventListener("input", function () { $("heroPrompt").value = this.value; render(); });
+  $("heroPrompt").addEventListener("input", function () { $("prompt").value = this.value; render(); });
 
-  // References never leave the browser. They're here so the @Image
-  // numbering in your prompt matches the order you'll upload them in.
-  $("imgFile").addEventListener("change", function () {
-    Array.prototype.slice.call(this.files).forEach(function (f) {
+  // References stay in the browser until somebody actually generates a
+  // video with them; studio.js uploads them at that moment and not before.
+  function addFiles(input) {
+    Array.prototype.slice.call(input.files).forEach(function (f) {
       if (state.images.length >= 30 || !/^image\//.test(f.type)) return;
       var r = new FileReader();
       r.onload = function () { state.images.push({ name: f.name, dataUri: r.result }); renderRefs(); render(); };
       r.readAsDataURL(f);
     });
-    this.value = "";
-  });
+    input.value = "";
+  }
+  $("imgFile").addEventListener("change", function () { addFiles(this); });
+  $("heroImgFile").addEventListener("change", function () { addFiles(this); });
   function renderRefs() {
-    var box = $("refs"); box.innerHTML = "";
-    state.images.forEach(function (im, i) {
-      var d = document.createElement("div"); d.className = "ref";
-      var img = document.createElement("img"); img.src = im.dataUri; img.alt = im.name;
-      var s = document.createElement("span"); s.textContent = "@Image" + (i + 1);
-      var x = document.createElement("button"); x.type = "button"; x.textContent = "×";
-      x.title = "Remove @Image" + (i + 1);
-      x.addEventListener("click", function () { state.images.splice(i, 1); renderRefs(); render(); });
-      d.append(img, s, x); box.appendChild(d);
+    ["refs", "heroRefs"].forEach(function (id) {
+      var box = $(id); if (!box) return; box.innerHTML = "";
+      state.images.forEach(function (im, i) {
+        var d = document.createElement("div"); d.className = "ref";
+        var img = document.createElement("img"); img.src = im.dataUri; img.alt = im.name;
+        var s = document.createElement("span"); s.textContent = "@Image" + (i + 1);
+        var x = document.createElement("button"); x.type = "button"; x.textContent = "×";
+        x.title = "Remove @Image" + (i + 1);
+        x.addEventListener("click", function () { state.images.splice(i, 1); renderRefs(); render(); });
+        d.append(img, s, x); box.appendChild(d);
+      });
     });
+    $("heroRefHint").textContent = state.mode === "image"
+      ? "Prompt only — then use it as @Image1."
+      : state.images.length
+        ? state.images.length + " attached — name them @Image1, @Image2… in the prompt."
+        : "Optional. A character, a product, a place.";
     $("refHint").textContent = state.images.length
-      ? state.images.length + " reference image(s), previewed locally and never uploaded here. Upload them in this exact order wherever you generate, or @Image1 won't be who you think it is."
-      : "Optional, up to 30. They stay in your browser — this is for getting the @Image numbering right before you go anywhere that charges money.";
+      ? state.images.length + " reference image(s). They stay in your browser until you generate a video with them; keep this exact order anywhere else too, or @Image1 won't be who you think it is."
+      : "Optional, up to 30. The same list as the generator at the top — @Image numbering is the thing that ruins first attempts.";
   }
 
+  function renderRefsHintOnly() {
+    $("heroRefHint").textContent = state.mode === "image"
+      ? "Prompt only — then use it as @Image1."
+      : state.images.length
+        ? state.images.length + " attached — name them @Image1, @Image2… in the prompt."
+        : "Optional. A character, a product, a place.";
+  }
   function money(n) { return "$" + n.toFixed(2); }
   function render() {
     var P = window.PRICING;
@@ -78,6 +116,43 @@
     $("limitHint").textContent = limits[1] < P.duration.max
       ? "We sell this up to " + limits[1] + "s, though the model goes to 30s. Providers below will sell you the longer clip; their prices here are for the length shown."
       : "";
+    // ── Keep the first-screen generator in lockstep ─────────────────────
+    $("heroModelSeg").querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.v === state.mode)); });
+    $("modelSeg").querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.v === state.model)); });
+    $("ratioSeg").querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.v === state.ratio)); });
+    var heroRes = state.mode === "image" ? state.imageResolution : state.resolution;
+    $("heroResSeg").querySelectorAll("button").forEach(function (b) {
+      b.hidden = state.mode === "image" ? ["1K", "1.5K", "2K"].indexOf(b.dataset.v) < 0
+                                        : !(b.dataset.v in sold);
+      b.setAttribute("aria-pressed", String(b.dataset.v === heroRes)); });
+    $("heroRatio").value = state.ratio;
+    var hSlider = $("heroDuration");
+    hSlider.min = limits[0]; hSlider.max = limits[1]; hSlider.value = state.duration;
+    $("heroDurationOut").textContent = state.duration + " seconds";
+    $("heroDurationRow").hidden = state.mode === "image";
+    $("heroDrop").classList.toggle("disabled", state.mode === "image");
+    $("heroImgFile").disabled = state.mode === "image";
+    $("heroLimitHint").textContent = state.mode === "image"
+      ? "One Seedream 5.0 Flash image. Use it as @Image1 and the video inherits your character."
+      : limits[1] < P.duration.max
+        ? "We sell this up to " + limits[1] + "s; the model goes to 30s, and one chargeback on a clip that expensive isn't worth it."
+        : (state.resolution === "1080p" || state.resolution === "4k"
+            ? "1080p and 4K come back as H.265 — download and VLC, rather than a player that might go black." : "");
+    if (state.mode === "image") {
+      $("genPrice").textContent = "5 free, then 5 credits";
+      $("genPriceNote").textContent = "No card for the free ones · Seedream 5.0 Flash";
+      $("heroGenerate").textContent = "Generate image";
+    } else {
+      var gq = P.quote(state.model, state.resolution, state.duration);
+      $("genPrice").textContent = gq.toLocaleString("en-US") + " credits";
+      $("genPriceNote").textContent = money(P.usdEquivalent(gq, "starter")) + " on the $5 pack · " +
+        money(P.usdEquivalent(gq, "studio")) + " on $39";
+      $("heroGenerate").textContent = "Generate video — " + gq.toLocaleString("en-US") + " credits";
+    }
+    renderRefsHintOnly();
     var dim = window.PRICING.dimensions[state.resolution][state.ratio];
     $("durationOut").textContent = state.duration + " seconds";
     $("costSize").textContent = dim[0] + "×" + dim[1] + " · 24fps · " + state.ratio;
@@ -100,7 +175,7 @@
     // the reason people come here, and it stays useful to someone who'd
     // rather pay APIMart directly.
     var credits = P.quote(state.model, state.resolution, state.duration);
-    $("ourPrice").innerHTML = 'Here, when generation opens: <b>' + credits.toLocaleString("en-US") +
+    $("ourPrice").innerHTML = 'On this site: <b>' + credits.toLocaleString("en-US") +
       ' credits</b> — ' + money(P.usdEquivalent(credits, "starter")) + ' on the $5 pack, ' +
       money(P.usdEquivalent(credits, "studio")) + ' on the $39 one. Credits never expire and ' +
       'failures come back automatically. <a href="pricing/">See pricing</a>';
@@ -137,6 +212,7 @@
     w.hidden = !warn.length;
     if (warn.length) w.textContent = "⚠ Your prompt mentions " + warn.join(", ") + " but you've only added " +
       state.images.length + " image(s) here. Add them in order, or fix the numbers — providers don't always tell you.";
+    document.dispatchEvent(new CustomEvent("sd26:render"));
   }
 
   function copyPrompt(btn, source) {
@@ -153,9 +229,11 @@
   });
   document.querySelectorAll("[data-use-prompt]").forEach(function (b) {
     b.addEventListener("click", function () {
-      $("prompt").value = document.getElementById(b.dataset.usePrompt).textContent.trim();
+      setPrompt(document.getElementById(b.dataset.usePrompt).textContent.trim());
+      if (state.mode === "image") state.mode = state.model;
       render();
-      document.getElementById("workbench").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("generator").scrollIntoView({ behavior: "smooth" });
+      $("heroPrompt").focus({ preventScroll: true });
     });
   });
   document.querySelectorAll("[data-copy]").forEach(function (b) {
@@ -165,43 +243,13 @@
     });
   });
 
-  // ── The demand test ─────────────────────────────────────────────────────
-  $("generateHere").addEventListener("click", function () {
-    window.track("generate_intent", { resolution: state.resolution, duration: state.duration,
-      ratio: state.ratio, refs: state.images.length });
-    var p = $("intentPanel");
-    p.hidden = false;
-    p.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  });
-  $("intentCopy").addEventListener("click", function () { copyPrompt(this, "intent-panel"); });
-  $("emailForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var email = $("email").value.trim();
-    var out = $("emailStatus");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      out.textContent = "That doesn't look like an email address."; return;
-    }
-    fetch("/api/event", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event: "email_signup", page: location.pathname, email: email,
-        resolution: state.resolution, duration: state.duration }) })
-      .then(function (r) {
-        out.textContent = r.ok
-          ? "Got it — one email if and when generation opens here, nothing else. Copy your prompt in the meantime; it's yours either way."
-          : "That didn't go through. No address was stored, and your prompt is still right there to copy.";
-        if (r.ok) $("email").value = "";
-      })
-      .catch(function () {
-        out.textContent = "Couldn't reach the server, so nothing was stored. If you're viewing a local copy, that's expected.";
-      });
-  });
-
   try {
     var carried = sessionStorage.getItem("seedancePrompt");
-    if (carried) { $("prompt").value = carried; sessionStorage.removeItem("seedancePrompt"); }
+    if (carried) { setPrompt(carried); sessionStorage.removeItem("seedancePrompt"); }
   } catch (e) { /* private mode */ }
   renderRefs(); render();
-  // studio.js drives real generation from this same state, so the clip
-  // somebody priced is the clip they buy. It stays hidden until the
-  // server says public generation is open.
-  window.SD26 = { state: state, render: render };
+  // studio.js drives the Generate button from this same state, so the
+  // clip somebody priced is the clip they buy. Render fires an event so
+  // the account-aware price and balance never go stale.
+  window.SD26 = { state: state, render: render, renderRefs: renderRefs, setPrompt: setPrompt };
 })();

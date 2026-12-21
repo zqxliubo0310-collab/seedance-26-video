@@ -18,6 +18,7 @@
 const crypto = require("crypto");
 const auth = require("./_lib/auth.js");
 const { publicOpen, bad, jsonBody } = require("./_lib/http.js");
+const { isOwner } = require("./_lib/owner.js");
 
 const MAX_BYTES = 3 * 1024 * 1024;   // Vercel functions accept ~4.5 MB bodies
 
@@ -30,11 +31,14 @@ function sniff(buf) {
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return bad(res, 405, "POST only.");
-  if (!publicOpen()) return bad(res, 503, "Generation isn't open here yet, so there's nothing to upload for.");
+  // The owner tests the homepage before public accounts exist; everybody
+  // else needs the public switch and a session. Blob is required either way.
+  const owner = isOwner(req);
+  if (!owner && !publicOpen()) return bad(res, 503, "Generation isn't open here yet, so there's nothing to upload for.");
   const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) return bad(res, 503, "Reference uploads aren't configured yet. Text-only generation still works.");
-  const user = await auth.currentUser(req);
-  if (!user) return bad(res, 401, "Sign in before uploading a reference image.");
+  if (!token) return bad(res, 503, "Reference uploads aren't configured yet — Vercel Blob isn't connected. Text-only generation still works.");
+  const user = owner ? null : await auth.currentUser(req);
+  if (!owner && !user) return bad(res, 401, "Sign in before uploading a reference image.");
 
   const body = jsonBody(req);
   const data = String((body && body.data) || "");

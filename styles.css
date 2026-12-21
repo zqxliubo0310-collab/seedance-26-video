@@ -168,3 +168,106 @@ input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line
 .result img,.result video{width:100%;border-radius:var(--radius);background:#141312;margin-bottom:14px}
 .jobrow{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--muted)}
 .jobrow b{color:var(--ink)}
+/* ── Homepage generator: the tool IS the first screen ─────────────────────
+   No marketing hero, no giant film. Brand with some presence, one line of
+   title, then controls on the left and the result on the right. The free
+   calculator, examples and FAQ live below, where search content belongs. */
+.top{padding:16px 0 14px;border-bottom:1px solid var(--line)}
+.top .logo{font-size:25px;letter-spacing:-.04em}
+.top a{font-size:14.5px;font-weight:550}
+.gen-hero{padding:22px 0 8px}
+.gen-head{display:flex;align-items:baseline;justify-content:space-between;gap:28px;flex-wrap:wrap;margin-bottom:16px}
+.gen-head h1{font-size:38px;letter-spacing:-.035em;line-height:1.1}
+.gen-head h1 .grey{display:inline}
+.gen-sub{margin:0;color:var(--muted);font-size:15.5px}
+.generator{display:grid;grid-template-columns:1.45fr 1fr;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 1px 2px rgba(30,28,20,.04),0 18px 50px rgba(30,28,20,.06)}
+.gen-controls{padding:22px 24px 20px}
+.gen-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.gen-models{display:inline-flex;gap:4px;background:var(--soft);border-radius:16px;padding:4px}
+.gen-models button{border:0;background:transparent;border-radius:12px;padding:7px 13px;white-space:nowrap;font:600 14.5px var(--sans);color:var(--muted);cursor:pointer;text-align:left;line-height:1.25}
+.gen-models button b{display:block;font-size:15px}
+.gen-models button small{display:block;font-size:11.5px;font-weight:550;color:var(--faint)}
+.gen-models button[aria-pressed=true]{background:var(--ink);color:#fff}
+.gen-models button[aria-pressed=true] small{color:#B9B7B0}
+.gen-status{font-size:12.5px;font-weight:650}
+.gen-live{color:#137A4C}.gen-live::before{content:"● ";font-size:9px;vertical-align:2px}
+.gen-soon{color:#8A6D1F;background:#FBF3E2;border-radius:999px;padding:5px 12px}
+.gen-controls textarea{min-height:86px;font-size:16px}
+.gen-label{margin:0 0 7px}
+.gen-refs{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;min-height:38px}
+.uploadbtn{display:inline-flex;align-items:center;border:1.5px dashed var(--line);border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;background:var(--bg);white-space:nowrap}
+.uploadbtn:hover{border-color:#B9B5A9;color:var(--ink)}
+.uploadbtn input{display:none}
+.uploadbtn.disabled{opacity:.45;cursor:not-allowed}
+.gen-ref-list{margin-top:0}
+.gen-ref-list .ref{width:54px}.gen-ref-list .ref img{width:54px;height:38px;border-radius:8px}
+.gen-refs .hint{margin:0}
+.gen-settings{display:grid;grid-template-columns:auto 96px 1fr;gap:18px;align-items:start;margin-top:16px}
+.gen-settings select{padding:9px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.gen-settings input[type=range]{height:36px}
+.gen-limit{min-height:0;margin-top:6px}
+.gen-limit:empty{display:none}
+.gen-buy{display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+.gen-pricebox b{display:block;font-size:24px;letter-spacing:-.03em;line-height:1.1}
+.gen-pricebox span{display:block;font-size:12.5px;color:var(--faint);margin-top:2px}
+.gen-account{font-size:13.5px;color:var(--muted)}
+.gen-account:empty{display:none}
+.gen-account b{color:var(--ink)}
+.gen-go{padding:15px 30px;font-size:16px;margin-left:auto}
+.gen-go:disabled{opacity:.5;cursor:wait}
+.gen-note{margin-top:10px}
+.gen-stage{background:var(--soft);border-left:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:24px;min-height:360px}
+.gen-empty{text-align:center;max-width:30ch;color:var(--muted)}
+.gen-empty b{display:block;color:var(--ink);font-size:17px;letter-spacing:-.015em;margin-bottom:8px}
+.gen-empty p{font-size:14px;margin:0 0 16px}
+.gen-busy{text-align:center;color:var(--muted);max-width:32ch}
+.gen-busy b{display:block;color:var(--ink);font-size:17px;margin:16px 0 8px}
+.gen-busy p{font-size:14px;margin:0}
+.gen-spinner{width:34px;height:34px;margin:0 auto;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ink);animation:genspin .9s linear infinite}
+@keyframes genspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.gen-spinner{animation-duration:2.4s}}
+.gen-result{width:100%;margin:0}
+.gen-result img,.gen-result video{max-height:420px;object-fit:contain;background:#141312}
+.gen-history{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px;margin-top:16px}
+.gen-history h4{margin:0 0 4px;font-size:15px}
+/* modals: accounts, packs and honesty, all without leaving the homepage */
+.modal-back{position:fixed;inset:0;background:rgba(23,22,19,.48);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60}
+.modal{position:relative;background:var(--surface);border-radius:var(--radius);padding:30px;width:min(480px,100%);max-height:90vh;overflow:auto;box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.modal h3{font-size:22px;letter-spacing:-.025em;margin:0 32px 10px 0}
+.modal>p{color:var(--muted);font-size:15px;margin:0 0 14px}
+.modal-x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:0;background:var(--soft);font-size:19px;cursor:pointer;color:var(--muted)}
+.auth-stack{display:grid;gap:10px;margin:6px 0 4px}
+.auth-stack .btn{justify-content:center}
+.modal-packs{display:grid;gap:10px;margin:16px 0}
+.modal-pack{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--soft);border-radius:16px;padding:14px 18px}
+.modal-pack b{font-size:20px;letter-spacing:-.02em}
+.modal-pack span{display:block;font-size:12.5px;color:var(--faint)}
+.modal-pack.short{opacity:.62}
+/* examples get small: four across, below the tool */
+@media(min-width:1000px){.films{grid-template-columns:repeat(4,1fr);gap:28px 20px}.filmcard h3{font-size:16px;margin-top:14px}.filmcard .meta{font-size:12.5px}}
+section.block{padding-top:84px}
+@media(max-width:900px){
+  .generator{grid-template-columns:1fr}
+  .gen-stage{border-left:0;border-top:1px solid var(--line);min-height:0;padding:20px}
+  .gen-head h1{font-size:32px}
+}
+@media(max-width:640px){
+  .top{padding:12px 0}.top .logo{font-size:22px}
+  .gen-hero{padding-top:14px}
+  .gen-head{margin-bottom:12px;gap:6px}
+  .gen-head h1{font-size:25px;white-space:nowrap}
+  .gen-sub{font-size:13.5px}
+  .gen-controls{padding:16px}
+  .gen-models{width:100%}.gen-models button{flex:1;padding:7px 10px}
+  .gen-topline{flex-wrap:wrap}
+  .gen-models button b{font-size:13px}.gen-models button small{font-size:10.5px}
+  .gen-topline{margin-bottom:10px}
+  .gen-controls textarea{min-height:76px}
+  .gen-settings{grid-template-columns:1fr 92px;gap:12px;margin-top:12px}
+  .gen-duration{grid-column:1/-1}
+  .gen-buy{gap:10px;margin-top:14px;padding-top:14px}
+  .gen-go{width:100%;justify-content:center;margin-left:0}
+  .gen-account{flex:none;width:100%}
+  .gen-account:empty{display:none}
+  .modal{padding:24px 20px}
+}
