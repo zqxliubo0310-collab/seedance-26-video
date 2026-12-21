@@ -14,7 +14,10 @@
   .mut{color:var(--mut)} .small{font-size:13px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
   label{display:block;font-size:13px;color:var(--mut);margin:0 0 6px}
-  input[type=password],input[type=number],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  input[type=password],input[type=text],input[type=number],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  input[readonly]{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--bg)}
+  ol.steps{margin:10px 0 0;padding-left:20px}ol.steps li{margin:3px 0}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
   textarea{min-height:96px;resize:vertical}
   .row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:160px}
   .tests{display:grid;gap:10px}
@@ -37,6 +40,22 @@
 <main>
   <h1>站长测试</h1>
   <p class="mut">真花钱的页面，只有你能用。Token 只存在这个标签页里，走请求头，不进网址也不进日志。</p>
+
+  <div class="card">
+    <label for="genout">还没 token？点一下就有</label>
+    <input type="text" id="genout" readonly autocomplete="off" spellcheck="false" placeholder="生成的 token 会显示在这里">
+    <div class="btnrow">
+      <button class="ghost" id="gen">生成 token</button>
+      <button class="ghost" id="gencopy" disabled>复制这串</button>
+      <span class="small mut" id="genstate"></span>
+    </div>
+    <ol class="steps small">
+      <li>复制这串。</li>
+      <li>去 Vercel 项目 → Settings → Environments → Production → Environment Variables，名字填 <code>OWNER_TEST_TOKEN</code>，值粘进去。</li>
+      <li>重新部署一次，回来把这串粘进下面的框（生成时已经自动填好了，没刷新就不用重粘）。</li>
+    </ol>
+    <p class="small mut" style="margin:10px 0 0">这串在你浏览器本地生成，没发任何请求，服务端和日志里都没有。也正因为这样，<b>刷新页面它就没了</b>，生成完先存一份到你自己的备忘录或密码管理器。下面的输入框只存在这个标签页里，关掉标签页同样没。</p>
+  </div>
 
   <div class="card">
     <div class="row">
@@ -105,6 +124,26 @@ function paintToken(){
     : "已填（" + t.length + " 位）。对不对要等第一次请求才知道，token 不对服务端直接 401，不花钱。";
 }
 $("tok").addEventListener("input", paintToken);
+
+// Token 在浏览器本地生成：crypto.randomUUID() 两段拼起来，去掉连字符。
+// 不发请求、不进日志、不存服务端，所以只有用户自己手里有。
+$("gen").onclick = function(){
+  if (token() && !confirm("下面已经填了一串 token。再生成会把输入框换成新串，Vercel 里填的旧串就对不上了。确定换？")) return;
+  var t = (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, "");
+  $("genout").value = t;
+  $("gencopy").disabled = false;
+  $("tok").value = t;
+  paintToken();
+  $("genstate").textContent = "已生成（" + t.length + " 位），也自动填进下面了。先复制存好，刷新就没。";
+  $("genout").select();
+};
+$("gencopy").onclick = function(){
+  if (!$("genout").value) return;
+  var done = function(){ $("gencopy").textContent = "已复制"; setTimeout(function(){ $("gencopy").textContent = "复制这串"; }, 1500); };
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText($("genout").value).then(done, function(){ $("genout").select(); $("genstate").textContent = "浏览器不让自动复制，这串已选中，按 Ctrl/Cmd+C。"; });
+  else { $("genout").select(); $("genstate").textContent = "这串已选中，按 Ctrl/Cmd+C。"; }
+};
 
 function money(c){ return "$" + (c*0.10).toFixed(c < 1 ? 4 : 2); }
 function render(){
