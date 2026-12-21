@@ -1,5 +1,5 @@
 // Homepage workbench — a free tool, not a generator.
-// Output is a paste-ready prompt, the Runware request for it, and what the
+// Output is a paste-ready prompt, the APIMart request for it, and what the
 // clip costs at each provider that actually has the model. "Generate here"
 // is a demand signal: it says plainly that generation isn't open, offers
 // the prompt, and counts the click. No fake progress, no fake result.
@@ -82,17 +82,22 @@
     var prompt = $("prompt").value.trim();
     $("outPrompt").textContent = prompt || "Your prompt appears here, ready to paste. The builder writes a better one than a blank box does.";
     var task = {
-      taskType: "videoInference", taskUUID: "<generate a UUID>",
-      model: "bytedance:seedance@2.6", positivePrompt: prompt || "<your prompt>",
-      width: dim[0], height: dim[1], duration: state.duration,
-      deliveryMethod: "async", settings: { audio: state.audio }
+      model: "seedance-2-6",
+      prompt: (prompt || "<your prompt>").replace(/@Image(\d+)/g, "@\u56fe\u7247$1"),
+      size: state.ratio, resolution: state.resolution, duration: state.duration,
+      generate_audio: state.audio
     };
-    if (state.images.length) task.inputs = { referenceImages: state.images.map(function (im, i) {
-      return "<@Image" + (i + 1) + ": " + im.name + " — URL, data URI or base64>"; }) };
-    $("outJson").textContent = "POST https://api.runware.ai/v1\nAuthorization: Bearer $RUNWARE_API_KEY\n\n" +
-      JSON.stringify([task], null, 2) +
-      '\n\n// Then poll: [{ "taskType": "getResponse", "taskUUID": "<same UUID>" }]\n' +
-      "// Every task that runs is billed, so poll the UUID you have rather\n// than submitting again when a connection drops.";
+    if (state.images.length) {
+      task.image_urls = state.images.map(function (im, i) {
+        return "<@Image" + (i + 1) + ": " + im.name + " \u2014 public https URL or asset:// id>"; });
+      task.omni_reference_task_type = "reference";
+    }
+    $("outJson").textContent = "POST https://api.apimart.ai/v1/videos/generations\nAuthorization: Bearer $APIMART_API_KEY\n\n" +
+      JSON.stringify(task, null, 2) +
+      "\n\n// Hyphens matter: seedance-2.6 with a dot is rejected. Reference\n" +
+      "// tags become @\u56fe\u7247N on APIMart, and images must be public URLs,\n" +
+      "// not data URIs. Poll GET /v1/tasks/{data[0].task_id} every 5-10s;\n" +
+      "// the finished task carries data.cost, and failures are refunded.";
     // Reference sanity: the silent failure this site exists to catch.
     var warn = [];
     (prompt.match(/@Image(\d+)/g) || []).forEach(function (m) {

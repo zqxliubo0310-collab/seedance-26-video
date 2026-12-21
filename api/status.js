@@ -1,44 +1,51 @@
-// GET /api/status?taskUUID=… — poll one job.
+// GET /api/status?job=<signed descriptor> — poll one APIMart job.
 //
-// Runware: POST https://api.runware.ai/v1 with [{ taskType:"getResponse",
-// taskUUID }]. Each generation comes back as processing / success / error,
-// and finished ones carry videoURL. Poll with backoff — the homepage does.
+// The descriptor is signed at submission, so this endpoint won't poll
+// arbitrary task ids for strangers and it knows what we estimated. On
+// completion it logs APIMart's real data.cost next to that estimate:
+//   SD26_JOB {"event":"settled", ... "estimatedUSD":1.2635,"actualUSD":1.2635}
+// That log line is the reconciliation. Grep it out of the Vercel logs after
+// the first real jobs and fix pricing.js if the two numbers disagree —
+// especially for Flash, whose APIMart rate we couldn't read in public text.
+//
+// Failure: APIMart refunds its own reservation in full and reports cost 0.
+// Our side still owes the user their credits back, which is the TODO below
+// and the reason public generation waits for a ledger.
 "use strict";
+const apimart = require("./_lib/apimart.js");
+const jobs = require("./_lib/jobs.js");
 
 module.exports = async (req, res) => {
-  const key = process.env.RUNWARE_API_KEY;
+  const key = process.env.APIMART_API_KEY;
   if (!key || process.env.GENERATION_ENABLED !== "1") {
     return res.status(503).json({ error: true, message: "Generation isn't enabled on this site yet." });
   }
-  const taskUUID = String((req.query && req.query.taskUUID) || "");
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(taskUUID)) {
-    return res.status(400).json({ error: true, message: "That isn't a job id." });
-  }
-  // TODO with accounts: check this job belongs to the signed-in account
-  // before returning a video URL. UUIDs aren't guessable, but "hard to
-  // guess" is not an access control.
+  const d = jobs.verify((req.query && req.query.job) || "");
+  if (!d) return res.status(400).json({ error: true, message: "That isn't a job this site submitted, or it's more than a day old." });
 
   let r;
-  try {
-    r = await fetch("https://api.runware.ai/v1", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify([{ taskType: "getResponse", taskUUID }])
-    });
-  } catch (e) {
-    return res.status(502).json({ status: "processing", message: "Couldn't reach the provider just now; the job may still be running." });
-  }
-  const data = await r.json().catch(() => ({}));
-  const rows = Array.isArray(data.data) ? data.data : [];
-  const row = rows.find(x => x && (x.videoURL || x.status)) || rows[0];
-  if (!row) return res.json({ status: "processing" });
+  try { r = await apimart.poll(key, d.taskId); }
+  catch { return res.json({ status: "processing", message: "Couldn't reach the provider just now; the job may still be running." }); }
+  if (!r.ok) return res.json({ status: "processing", message: "The provider didn't answer cleanly (" + r.status + "). Keep polling rather than resubmitting." });
 
-  if (row.videoURL) return res.json({ status: "success", videoURL: row.videoURL, cost: row.cost });
-  if (row.status === "error" || row.error) {
-    // TODO with the ledger: refund(taskUUID), idempotently. The terms page
-    // promises an automatic refund for failed jobs, so this is where that
-    // promise has to be kept — not in a support inbox.
-    return res.json({ status: "error", message: (row.error && row.error.message) || row.message || "The provider reported an error." });
+  if (r.status === "completed") {
+    console.log("SD26_JOB " + JSON.stringify({ event: "settled", ref: d.ref, taskId: d.taskId, model: d.model,
+      resolution: d.resolution, duration: d.duration, estimatedUSD: d.estimatedUSD, actualUSD: r.cost,
+      deltaUSD: r.cost == null ? null : Number((r.cost - d.estimatedUSD).toFixed(6)),
+      creditsCost: r.creditsCost, completionTokens: r.completionTokens, creditsCharged: d.credits,
+      trial: !!d.trial, owner: !!d.owner }));
+    if (!r.videoURL) return res.json({ status: "processing", message: "Completed, but the video URL hasn't appeared yet. Poll again." });
+    return res.json({ status: "success", videoURL: r.videoURL, lastFrameURL: r.lastFrameURL,
+      note: "Provider URLs expire — download it now. 1080p and 4K are 10-bit H.265, so some browsers preview them as a black frame." });
   }
-  return res.json({ status: row.status || "processing" });
+  if (r.status === "failed") {
+    console.log("SD26_JOB " + JSON.stringify({ event: "failed", ref: d.ref, taskId: d.taskId, model: d.model,
+      resolution: d.resolution, duration: d.duration, estimatedUSD: d.estimatedUSD, actualUSD: r.cost,
+      creditsCharged: d.credits, trial: !!d.trial, owner: !!d.owner, error: r.errorMessage }));
+    // TODO with the ledger: refund(d.ref), idempotently, before replying.
+    // APIMart has already refunded us; keeping the user's credits anyway is
+    // exactly the kind of thing that kills a small tool's reputation.
+    return res.json({ status: "error", message: r.errorMessage || "The provider reported a failure. Its reservation was refunded." });
+  }
+  return res.json({ status: "processing", progress: r.progress, providerStatus: r.status });
 };

@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seedance 2.6 Video Generator - Create 4K Videos with Native Audio</title>
-<meta name="description" content="Free tools for the Seedance 2.6 video generator, ByteDance's AI video model: build a paste-ready @Image prompt, see what the clip costs at BytePlus, Runware and Kling, and copy the API request. 4-30s up to 4K, native audio.">
-<!-- TODO at launch: set the real domain in config.js, then add canonical + og:url here. -->
+<meta name="description" content="Free tools for the Seedance 2.6 video generator, ByteDance's AI video model: build a paste-ready @Image prompt, see what the clip costs at APIMart, BytePlus, Runware, fal and Kling, and copy the API request. 4-30s up to 4K, native audio.">
+<link rel="canonical" href="https://seedance-26-video-gpdc.vercel.app/">
+<meta property="og:url" content="https://seedance-26-video-gpdc.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Seedance 2.6 Video Generator - 4K Video with Native Audio">
 <meta property="og:description" content="4-30s, up to 4K, native synchronized audio, 50 references. What the clip costs at each provider, plus a free @Image prompt builder.">
-<meta property="og:image" content="og-image.png">
+<meta property="og:image" content="https://seedance-26-video-gpdc.vercel.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -161,7 +162,7 @@
     </div>
     <details class="fold">
       <summary>Developer? The API request for this exact shot</summary>
-      <p class="hint">Runware's documented shape for <code>bytedance:seedance@2.6</code>, checked 21 Dec 2026.</p>
+      <p class="hint">APIMart's documented shape for <code>seedance-2-6</code>, checked 21 Dec 2026. Their reference tags are Chinese and images must be public URLs — both are handled in the snippet.</p>
       <pre id="outJson"></pre>
       <button class="btn small ghost" id="copyJson" type="button">Copy API request</button>
     </details>
@@ -184,10 +185,10 @@
     <p class="lede">We earn nothing from any of them. There isn't an affiliate link on this page.</p>
   </div>
   <div class="cards four">
-    <div class="mini"><span class="n">EASIEST</span><h3>Dreamina / CapCut</h3><p>ByteDance's own apps, and the only place <a href="seedance-2-6-flash/">Flash</a> exists today. No code.</p></div>
-    <div class="mini"><span class="n">API</span><div class="big-num">$0.255<small style="font-size:15px;color:var(--faint)">/s</small></div><h3><a href="https://runware.ai/seedance-2-6" rel="noopener">Runware</a></h3><p>No subscription or minimums. The cheapest way to run one real test.</p></div>
+    <div class="mini"><span class="n">EASIEST</span><h3>Dreamina / CapCut</h3><p>ByteDance's own apps, with <a href="seedance-2-6-flash/">Flash</a> in them already. No code.</p></div>
+    <div class="mini"><span class="n">API</span><div class="big-num">$0.253<small style="font-size:15px;color:var(--faint)">/s</small></div><h3>APIMart</h3><p>$1 minimum top-up, Alipay or WeChat, Flash included, failures refunded. The cheapest way to run one real test.</p></div>
     <div class="mini"><span class="n">OFFICIAL API</span><div class="big-num">$0.253<small style="font-size:15px;color:var(--faint)">/s</small></div><h3>BytePlus ModelArk</h3><p>A hair cheaper per second, but activation needs a balance above $30.</p></div>
-    <div class="mini"><span class="n">ALSO LIVE</span><h3>fal · Replicate · Runway</h3><p>Worth it if you already have credits or a pipeline there. Compare their rate above.</p></div>
+    <div class="mini"><span class="n">ALSO LIVE</span><div class="big-num">$0.488<small style="font-size:15px;color:var(--faint)">/s</small></div><h3>fal</h3><p>The same model at roughly twice the price. Runware, Replicate and Runway sit near list instead.</p></div>
   </div>
 </section>
 
@@ -198,7 +199,7 @@
     <details open><summary>Can I generate a video here?</summary><p>No — this is a free tools site, and it says so up top rather than after a sign-up wall. If you'd rather generate here, press that button in the workbench; we're counting those clicks.</p></details>
     <details><summary>How do @Image references work?</summary><p>The first image you send is <code>@Image1</code>, the second <code>@Image2</code>, up to 30. Numbering is per type. The mistake that ruins first attempts is uploading a character and never naming it in the prompt.</p></details>
     <details><summary>Does audio cost extra?</summary><p>No. Providers charge per second by resolution either way, so turning sound off saves nothing. Write it into the prompt.</p></details>
-    <details><summary>What about Seedance 2.6 Flash?</summary><p>Live in Dreamina and CapCut, 720p and 1080p, 20 references — but BytePlus still lists the API as coming soon. The <a href="seedance-2-6-flash/">Flash page</a> has the status and the maths.</p></details>
+    <details><summary>What about Seedance 2.6 Flash?</summary><p>Live in Dreamina and CapCut, and already callable on APIMart as <code>seedance-2-6-flash</code>, even though BytePlus still lists its own Flash API as coming soon. 720p and 1080p, 20 references. The <a href="seedance-2-6-flash/">Flash page</a> has the status and the maths.</p></details>
     <details><summary>Is there a free trial?</summary><p>Four flagship seconds cost about a dollar in provider fees, so a free one per sign-up gets farmed within a day. Sites promising unlimited free 2.6 are burning money, running an older model, or about to stop.</p></details>
     <details><summary>What happens to my images?</summary><p>Nothing. They never leave your browser, and closing the tab erases them. The <a href="privacy/">privacy page</a> is specific about what we do count.</p></details>
   </div>
@@ -212,7 +213,7 @@
 
 <section class="prose"><div class="cols">
   <h2>What Seedance 2.6 actually is</h2>
-  <p>ByteDance announced Seedance 2.6 on 16 December 2026 at Volcano Engine's FORCE event, and the flagship API opened on 18–19 December through BytePlus ModelArk and partners including Runware, fal and Replicate. It generates 4 to 30 seconds at 24fps in 720p, 1080p or 4K — there's no 480p tier and no draft mode in the API, whatever a few listing pages claim — in 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 or adaptive framing, as MP4 or MOV.</p>
+  <p>ByteDance announced Seedance 2.6 on 16 December 2026 at Volcano Engine's FORCE event, and the flagship API opened on 18–19 December through BytePlus ModelArk and partners including APIMart, Runware, fal and Replicate. They don't charge the same for it, either: APIMart and BytePlus sit at list price, while fal bills the identical model by token at roughly double, which is why the calculator above names every provider instead of quoting one number. It generates 4 to 30 seconds at 24fps in 720p, 1080p or 4K — there's no 480p tier and no draft mode in the API, whatever a few listing pages claim — in 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 or adaptive framing, as MP4 or MOV.</p>
   <p>Two things separate it from the field. The first is references: up to 50 in one request, meaning 30 images, 10 videos and 10 audio clips, each addressable in the prompt as <code>@Image1</code>, <code>@Video1</code>, <code>@Audio1</code> and so on. That's enough to lock a cast, a wardrobe, a product and a location in a single shot instead of hoping. The second is that audio isn't bolted on afterwards. Speech comes with lip-sync in eleven languages — Chinese, English, Spanish, Indonesian, Malay, Thai, Arabic, Portuguese, Vietnamese, Japanese and Korean — alongside effects and music timed to what's on screen.</p>
   <h2>The cost nobody quotes: attempts</h2>
   <p>Whatever provider you choose, price the attempts rather than the clip. A 12-second 720p scene is $3.04 at BytePlus list, which sounds fine until the character drifts on take one, the dialogue rushes on take two, and take three is the one you keep. Nine dollars a usable scene is the real number, and it's why rehearsing the prompt for free isn't a consolation prize. Reference video, editing and extending are billed on input plus output duration, so a five-second extension of a twenty-second clip costs far more than five seconds — trim references to the part that matters.</p>

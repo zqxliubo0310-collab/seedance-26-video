@@ -8,7 +8,7 @@ const domain = (cfg.match(/domain:\s*"([^"]+)"/) || [])[1].replace(/\/$/, "");
 const pages = [
   ["/", "1.0", "Seedance 2.6 Video Generator — free prompt builder and provider price calculator, 4-30s up to 4K with native audio"],
   ["/seedance-2-6-prompts/", "0.9", "Free Seedance 2.6 prompt builder: @Image1/@Video1/@Audio1 numbering, shot timing, 11-language dialogue, camera moves, sound, plus original templates"],
-  ["/seedance-2-6-flash/", "0.8", "Seedance 2.6 Flash status: live in Dreamina/CapCut, API still coming soon at BytePlus as of 21 Dec 2026, with specs and pricing"],
+  ["/seedance-2-6-flash/", "0.8", "Seedance 2.6 Flash status: live in Dreamina/CapCut and listed as callable on APIMart, BytePlus API still coming soon as of 21 Dec 2026, with specs and pricing"],
   ["/seedance-2-6-vs-kling-4-5/", "0.8", "Seedance 2.6 vs Kling 4.5 Preview on verified specs only, with cost per finished clip and a verdict by use case"],
   ["/privacy/", "0.3", "Privacy"],
   ["/terms/", "0.3", "Terms for the free tools"]
@@ -36,8 +36,11 @@ was announced 16 December 2026 and the flagship API opened 18-19 December
 through BytePlus ModelArk and partners. The flagship makes 4-30s clips at
 24fps in 720p/1080p/4K with native synchronized audio, lip-sync in 11
 languages, and up to 50 references (30 images, 10 videos, 10 audio)
-addressed as @Image1/@Video1/@Audio1. Flash is in Dreamina and CapCut, but
-its API was still listed as coming soon. BytePlus list prices without video
+addressed as @Image1/@Video1/@Audio1. Flash is in Dreamina and CapCut; BytePlus
+still lists its own Flash API as coming soon, but APIMart lists
+seedance-2-6-flash as callable on the same endpoint as the flagship (their
+listing, not our test). APIMart's flagship examples equal BytePlus list,
+while fal charges roughly double for the same model. BytePlus list prices without video
 input: flagship $0.253/s 720p, $0.622/s 1080p, $1.011/s 4K; Flash $0.102/s
 720p, $0.204/s 1080p. Kling 4.5 is a Preview: 3-45s, 480p Draft Mode, 1080p
 final, no 4K.
