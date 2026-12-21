@@ -24,7 +24,7 @@
 //   Packs: $5/500 · $15/1,650 · $39/4,600 credits, one-time, never expire.
 //   Per second: flagship 2.6 65 (720p) / 165 (1080p) / 270 (4K);
 //               draft 2.5 Flash 18 (480p) / 35 (720p).
-//   Images: Seedream, 5 free per new account, then 5 credits each.
+//   Images: Seedream, one free per person (guests included), then 5 credits each.
 //   Video has NO free trial. Images are the free thing, because a free
 //   image costs us 1.4 cents and a free flagship clip costs a dollar.
 //
@@ -64,11 +64,10 @@
 //   shortest clip is 660 credits) let alone 4K (1,080). That's deliberate:
 //   $5 is for 720p, drafts and images; $15 is where 1080p starts.
 //
-// Free images: 5 per new account is ~$0.07 of Seedream Flash. The daily
-// ceiling is a dollar budget, not a count — $2/day to start, roughly 27
-// new accounts' worth — so a price change upstream can't quietly multiply
-// the bill. Claims need verified email plus device/IP together; see
-// claimFreeImages in api/generate.js, which refuses until accounts exist.
+// Free images: one per person, no account needed. The owner set the
+// guest ceiling at 5 provider Credits a day; at 0.144 Credits an image
+// that is 34 images, and the endpoint counts Credits rather than images
+// so a price change upstream can't push a day past 5. See api/free-image.js.
 //
 // What we deliberately don't sell:
 //   4K beyond 10s and flagship 1080p beyond 15s. A 30s 4K clip costs
@@ -127,12 +126,12 @@
         "1:1": [2160, 2160], "3:4": [2160, 2880], "9:16": [2160, 3840]
       }
     },
-    // Images are the free offer; video isn't. Five Seedream images cost
-    // us about seven cents and show a visitor their own character before
+    // Images are the free offer; video isn't. One free image shows a
+    // visitor their own character before
     // they spend anything, which is the exact moment a reference-driven
     // video tool should earn trust. After that, 5 credits an image.
-    images: { model: "seedream", creditsEach: 5, freePerAccount: 5,
-      freeDailyBudgetUSD: 2, costUSDEach: 0.0144 }
+    images: { model: "seedream", creditsEach: 5, freePerAccount: 1,
+      freeDailyBudgetUSD: 2, costUSDEach: 0.0144, providerCreditsEach: 0.144, freeDailyProviderCredits: 5 }
   };
 
   PRICING.limitsFor = function (model, resolution) {

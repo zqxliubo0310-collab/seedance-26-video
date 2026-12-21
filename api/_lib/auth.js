@@ -107,8 +107,8 @@ async function destroySession(req) {
 }
 
 // Set the session cookie, and a device cookie if this browser hasn't got
-// one. The device cookie is what makes "five free images" mean five per
-// browser rather than five per throwaway address.
+// one. The device cookie is what makes "one free image" mean one per
+// browser rather than one per throwaway address.
 function setAuthCookies(res, req, token) {
   const headers = [cookieHeader(COOKIE, token, SESSION_DAYS * 86400)];
   if (!deviceId(req)) headers.push(cookieHeader(DEVICE_COOKIE, crypto.randomUUID(), 365 * 86400));

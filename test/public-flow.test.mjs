@@ -99,11 +99,11 @@ check("same email can't sign up twice", r.statusCode === 409);
 r = await call(auth, { body: { action: "login", email: "ada@example.com", password: "wrong wrong wrong" } });
 check("wrong password refused", r.statusCode === 401);
 r = await call(auth, { method: "GET", cookie: ada });
-check("me reports balance and free images", r.body.user.balance === 0 && r.body.user.freeImagesLeft === 5, r.body);
+check("me reports balance and free images", r.body.user.balance === 0 && r.body.user.freeImagesLeft === 1, r.body);
 
 // ── Free images ────────────────────────────────────────────────────────────
 console.log("\nFree images");
-for (let i = 1; i <= 5; i++) {
+for (let i = 1; i <= 1; i++) {
   r = await call(image, { cookie: ada, body: { prompt: "A red teapot on slate, take " + i } });
   if (i === 1) {
     check("first image is free", r.statusCode === 202 && r.body.free === true && r.body.credits === 0, r.body);
@@ -111,10 +111,10 @@ for (let i = 1; i <= 5; i++) {
     check("free image settles with a URL", s.body.status === "success" && s.body.imageURL, s.body);
   }
 }
-r = await call(image, { cookie: ada, body: { prompt: "A sixth teapot" } });
-check("sixth image refused, not silently charged", r.statusCode === 402 && r.body.needsConfirmation === true, r.body);
+r = await call(image, { cookie: ada, body: { prompt: "A second teapot" } });
+check("second image refused, not silently charged", r.statusCode === 402 && r.body.needsConfirmation === true, r.body);
 check("refusal explains the price", /five credits/i.test(r.body.message));
-r = await call(image, { cookie: ada, body: { prompt: "A sixth teapot", allowPaid: true } });
+r = await call(image, { cookie: ada, body: { prompt: "A second teapot", allowPaid: true } });
 check("paid image with no balance refused", r.statusCode === 402 && r.body.balance === 0, r.body);
 
 // A throwaway account in the same browser gets nothing.
@@ -189,7 +189,7 @@ console.log("\nHistory and refunds");
 r = await call(image, { cookie: ada, body: { prompt: "A character sheet", allowPaid: true } });
 check("paid image costs five credits", r.statusCode === 202 && r.body.credits === 5 && r.body.balance === 1320, r.body);
 s = await call(status, { method: "GET", cookie: ada, query: { history: "1" } });
-check("history lists jobs with statuses", s.body.jobs.length >= 8 && s.body.jobs.some(j => j.refunded), s.body.jobs && s.body.jobs.length);
+check("history lists jobs with statuses", s.body.jobs.length >= 6 && s.body.jobs.some(j => j.refunded), s.body.jobs && s.body.jobs.length);
 check("history doesn't leak provider payloads", s.body.jobs.every(j => j.actualUSD === undefined && j.deviceHash === undefined));
 
 ev = signedEvent({ id: "ORD_1", eventType: "refund.succeeded", eventId: "ORD_1", storeId: "STO_test", mode: "prod",
@@ -204,7 +204,7 @@ check("retried refund doesn't claw twice", r.body.status === "duplicate");
 console.log("\nBudgets and switches");
 const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
 check("daily budget tracked in micro-USD", (await store.getInt(`budget:${today}`)) > 0, await store.getInt(`budget:${today}`));
-check("free-image budget tracked separately", (await store.getInt(`freebudget:${today}`)) === 5 * 14400, await store.getInt(`freebudget:${today}`));
+check("free-image budget tracked separately", (await store.getInt(`freebudget:${today}`)) === 1 * 14400, await store.getInt(`freebudget:${today}`));
 
 process.env.PUBLIC_GENERATION = "0";
 r = await call(auth, { method: "GET", cookie: ada });

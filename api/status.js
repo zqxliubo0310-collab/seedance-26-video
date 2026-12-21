@@ -88,7 +88,7 @@ module.exports = async (req, res) => {
     // signed descriptor carries enough to poll and reconcile.
     job = { ref: d.ref, taskId: d.taskId, kind: d.kind || "video", model: d.model, resolution: d.resolution,
       duration: d.duration, ratio: d.ratio, estimatedUSD: d.estimatedUSD, credits: d.credits || 0,
-      owner: d.owner, email: d.accountId || null, status: "processing", date: null };
+      owner: d.owner, guest: Boolean(d.guest), free: Boolean(d.guest), email: d.accountId || null, status: "processing", date: null };
   }
   if (job.email && !owner) {
     const user = await auth.currentUser(req);
@@ -117,6 +117,7 @@ module.exports = async (req, res) => {
       estimatedUSD: owner ? job.estimatedUSD : undefined, raw: owner ? job._raw : undefined,
       note: hevc
         ? "1080p and 4K are 10-bit H.265. Some browsers show a black frame with sound, so download it and open it in VLC or QuickTime, or transcode to H.264 for the web. Provider links expire — download now."
+        : job.guest ? "Download it now — links expire."
         : "Provider links expire, so download it now. Your history keeps the record for 90 days, but not the file." });
   }
   return res.json({ status: "error", ref: job.ref, refunded: Boolean(job.refunded),

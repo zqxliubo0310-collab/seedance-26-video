@@ -1,22 +1,17 @@
 // What the Generate button in the first screen actually does.
 //
-// Three honest states, one interface:
-//   1. Public generation open: sign up or sign in in a modal, five free
-//      images, video on credits, packs in a modal when the balance falls
-//      short. Nobody leaves the homepage until checkout itself.
-//   2. Not open yet (no database, no checkout): the generator still sets
-//      up the exact shot and prices it, and Generate says plainly what's
-//      missing and offers one email. Hiding the tool would be worse than
-//      admitting the shop isn't open, and pretending to render would be
-//      worse than both.
-//   3. The owner, holding OWNER_TEST_TOKEN in this tab's sessionStorage:
-//      real jobs through the same server endpoints, so the homepage can
-//      be tested before the database exists. The token travels in a
-//      header, never the URL, and without it this path doesn't exist —
-//      the image endpoint is never exposed to guests.
+// A guest gets one free image, for real, with no account — that endpoint
+// needs no database, so there's no reason to make anybody read about our
+// infrastructure first. When the free image is used, or when they ask for
+// video without credits, they see credit packs. That's the whole flow a
+// visitor meets.
 //
-// Prices here come from pricing.js and the server recomputes them from the
-// same file. Nothing this file sends about money is believed.
+// Behind it, unchanged: accounts and the credit ledger switch on with the
+// store, checkout links arrive with the payment store's approval, and the
+// owner can run real jobs with a token in this tab. Prices come from
+// pricing.js and the server recomputes them; nothing here about money is
+// believed. The generator itself carries no model names and almost no
+// words — the owner asked for Image, Video and a button, and he was right.
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -25,6 +20,7 @@
   var P = window.PRICING;
   var me = { publicGeneration: false, uploads: false, user: null, setup: null };
   var busy = false;
+  var freeAvailable = true;   // corrected by GET /api/free-image on load
   var pending = null;          // what they asked for before we interrupted them
   var OWNER_KEY = "sd26_owner";
 
@@ -40,10 +36,6 @@
   function num(n) { return Number(n).toLocaleString("en-US"); }
   function prompt() { return $("heroPrompt").value.trim(); }
   function quote() { return P.quote(state.model, state.resolution, state.duration); }
-  function modelName() {
-    return state.mode === "image" ? "Seedream image"
-      : state.model === "draft" ? "Seedance 2.5 Flash (draft)" : "Seedance 2.6";
-  }
 
   function api(path, body, owner) {
     var headers = {};
@@ -69,117 +61,38 @@
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
 
-  // ── Account-aware chrome ───────────────────────────────────────────────
-  function missingSetup() {
-    var s = me.setup || {}, out = [];
-    if (!s.database) out.push("the accounts database (Upstash Redis in Vercel Storage)");
-    if (!s.uploads) out.push("reference-image storage (Vercel Blob, public)");
-    if (!s.publicSwitch) out.push("the PUBLIC_GENERATION=1 switch");
-    if (s.provider === false) out.push("the provider key and GENERATION_ENABLED=1");
-    return out;
-  }
+  // ── Chrome: a price, and a balance if there is one ────────────────────
   function renderChrome() {
-    var status = $("genStatus"), account = $("genAccount"), note = $("genNote");
+    var account = $("genAccount");
+    $("genNote").textContent = "";
+    if (state.mode === "image" && !isOwnerMode())
+      $("genPrice").textContent = me.user
+        ? (me.user.freeImagesLeft > 0 ? "Free" : P.images.creditsEach + " credits")
+        : (freeAvailable ? "Free" : P.images.creditsEach + " credits");
     if (isOwnerMode()) {
-      status.innerHTML = '<span class="gen-live">Owner test · real generation</span>';
-      account.innerHTML = 'Provider balance · <button type="button" class="linklike" id="ownerOff">turn off</button>';
-      var off = $("ownerOff");
-      if (off) off.addEventListener("click", function () {
+      account.innerHTML = 'Owner test · <button type="button" class="linklike" id="ownerOff">off</button>';
+      $("ownerOff").addEventListener("click", function () {
         try { sessionStorage.removeItem(OWNER_KEY); } catch (e) {}
         renderChrome();
       });
-      note.textContent = state.mode === "image"
-        ? "Owner test: one real Seedream image, about $0.014 of provider balance."
-        : "Owner test: about $" + (P.apimartCostUSD(state.model, state.resolution, state.duration) || 0).toFixed(2) +
-          " of provider balance for this clip. The credits above are what a customer would pay.";
       return;
     }
-    if (!me.publicGeneration) {
-      status.innerHTML = '<span class="gen-soon">Public generation not open yet</span>';
-      account.textContent = "";
-      note.textContent = "Set the shot up and see the exact price. Generate will tell you what's still being connected — it won't pretend to render.";
-      return;
-    }
-    status.innerHTML = '<span class="gen-live">Live</span>';
-    if (!me.user) {
-      account.innerHTML = '<button type="button" class="linklike" id="genSignIn">Sign in</button> · 5 images free, no card';
-      $("genSignIn").addEventListener("click", function () { pending = null; authModal("login"); });
-      note.textContent = "Exact credits, checked again on the server. Failures come back in full.";
-      return;
-    }
-    var u = me.user;
-    account.innerHTML = "<b>" + num(u.balance) + "</b> credits · " + u.freeImagesLeft +
-      ' free image' + (u.freeImagesLeft === 1 ? "" : "s") +
+    if (!me.user) { account.textContent = ""; return; }
+    account.innerHTML = "<b>" + num(me.user.balance) + "</b> credits" +
       ' · <button type="button" class="linklike" id="genSignOut">sign out</button>';
     $("genSignOut").addEventListener("click", function () {
       api("/api/auth", { action: "logout" }).then(function () { me.user = null; renderChrome(); $("genHistory").innerHTML = ""; });
     });
-    if (state.mode === "image") {
-      $("genPrice").textContent = u.freeImagesLeft > 0 ? "Free — " + u.freeImagesLeft + " left" : "5 credits";
-      $("genPriceNote").textContent = u.freeImagesLeft > 0 ? "No card · Seedream 5.0 Flash" : "Seedream 5.0 Flash";
-      note.textContent = u.freeImagesLeft > 0
-        ? "This one's free. Make your character, then use it as @Image1 in the video."
-        : "Your free images are used. This one is 5 credits, and we'll ask before charging.";
-    } else {
-      var q = quote();
-      note.textContent = u.balance < q
-        ? "You're " + num(q - u.balance) + " credits short for this clip. Generate shows the packs."
-        : "Credits are taken when the job starts and returned in full if it fails or gets blocked.";
-    }
   }
   document.addEventListener("sd26:render", renderChrome);
-
-  // ── Not open yet ───────────────────────────────────────────────────────
-  function notOpenModal() {
-    window.track("generate_intent", { source: "hero", model: state.mode === "image" ? "image" : state.model,
-      resolution: state.mode === "image" ? state.imageResolution : state.resolution,
-      duration: state.mode === "image" ? null : state.duration, ratio: state.ratio, refs: state.images.length });
-    var missing = missingSetup();
-    modal(
-      "<h3>Generation isn't open yet</h3>" +
-      "<p>Your shot is priced and ready — " + (state.mode === "image"
-        ? "one Seedream image, free with a new account"
-        : "<b>" + num(quote()) + " credits</b> on " + esc(modelName())) +
-      " — but public accounts aren't connected, so there's nowhere for credits or free images to live yet.</p>" +
-      (missing.length
-        ? '<p class="hint">Still to connect: ' + esc(missing.join("; ")) +
-          ". The moment those exist, this same button generates for real. Nothing here will pretend to render in the meantime.</p>" : "") +
-      "<p>One email the day it opens? Nothing else, ever.</p>" +
-      '<form id="emailForm" class="authform"><input id="email" type="email" placeholder="you@example.com" autocomplete="email">' +
-      '<button class="btn" type="submit">Tell me when it opens</button></form>' +
-      '<p class="hint" id="emailStatus" role="status"></p>' +
-      '<div class="btnrow"><button class="btn small ghost" id="modalCopy" type="button">Copy my prompt instead</button>' +
-      '<a class="btn small ghost" href="seedance-2-6-prompts/">Build it properly — free</a></div>');
-    $("modalCopy").addEventListener("click", function () {
-      window.copyText(prompt(), this);
-      window.track("prompt_copy", { source: "not-open-modal", refs: state.images.length });
-    });
-    $("emailForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var email = $("email").value.trim(), out = $("emailStatus");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { out.textContent = "That doesn't look like an email address."; return; }
-      fetch("/api/event", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event: "email_signup", page: location.pathname, email: email, source: "hero",
-          model: state.mode === "image" ? "image" : state.model,
-          resolution: state.mode === "image" ? state.imageResolution : state.resolution,
-          duration: state.mode === "image" ? null : state.duration }) })
-        .then(function (r) {
-          out.textContent = r.ok ? "Got it — one email when generation opens, nothing else."
-            : "That didn't go through, so no address was stored. Try again in a minute.";
-          if (r.ok) $("email").value = "";
-        }).catch(function () { out.textContent = "Couldn't reach the server, so nothing was stored."; });
-    });
-  }
 
   // ── Accounts, in place ─────────────────────────────────────────────────
   function authModal(tab) {
     var signup = tab !== "login";
     modal(
-      "<h3>" + (signup ? "Five free images to start" : "Welcome back") + "</h3>" +
+      "<h3>" + (signup ? "Create your account" : "Welcome back") + "</h3>" +
       "<p>" + (signup
-        ? "An email and a password, no card. " + (pending === "image"
-            ? "Your image runs as soon as the account exists."
-            : "Video runs on credits — this clip is <b>" + num(quote()) + " credits</b>, and you'll see the packs before anything is charged.")
+        ? "An email and a password, so credits have somewhere to land."
         : "Credits bought with this email will be waiting on the account.") + "</p>" +
       '<form id="authForm" class="auth-stack">' +
       '<input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>' +
@@ -189,7 +102,7 @@
       '<p class="hint" id="authStatus" role="status"></p>' +
       (signup ? '<p class="hint">No reset link yet — there\'s no sending domain behind this site — so put the password in your password manager. Use the same email at checkout and credits land here.</p>' : "") +
       '<p class="hint">' + (signup ? "Already have an account?" : "New here?") +
-      ' <button type="button" class="linklike" id="authSwitch">' + (signup ? "Sign in" : "Create one, five images free") + "</button></p>");
+      ' <button type="button" class="linklike" id="authSwitch">' + (signup ? "Sign in" : "Create one") + "</button></p>");
     $("authSwitch").addEventListener("click", function () { authModal(signup ? "login" : "signup"); });
     $("authForm").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -203,43 +116,60 @@
     });
   }
 
-  // ── Packs, in place ────────────────────────────────────────────────────
-  function packsModal(needed, balance, what) {
-    var links = (window.SITE_CONFIG && window.SITE_CONFIG.checkout) || {};
-    modal(
-      "<h3>" + num(needed - balance) + " credits short</h3>" +
-      "<p>" + esc(what) + " costs <b>" + num(needed) + " credits</b> and your balance is " + num(balance) +
-      ". Packs are one-time, credits never expire, and failures come back.</p>" +
-      '<div class="modal-packs">' + P.packs.map(function (pack) {
-        var url = String(links[pack.id] || "");
-        var covers = pack.credits + balance >= needed;
-        var clips = state.mode === "image" ? Math.floor(pack.credits / 5) + " images"
-          : Math.floor(pack.credits / quote()) + " clips like this one";
-        return '<div class="modal-pack' + (covers ? "" : " short") + '">' +
-          "<div><b>$" + pack.usd + "</b> · " + num(pack.credits) + " credits" +
-          "<span>" + (covers ? clips : "doesn't cover this one") + "</span></div>" +
-          (/^https:\/\//.test(url)
-            ? '<button class="btn small" type="button" data-buy="' + pack.id + '">Buy — $' + pack.usd + "</button>"
-            : '<button class="btn small ghost" type="button" data-buy="' + pack.id + '">Checkout not open</button>') +
-          "</div>";
-      }).join("") + "</div>" +
-      '<p class="hint" id="packStatus">Credits land on ' + esc(me.user ? me.user.email : "your checkout email") +
-      '. <a href="pricing/">Every rate</a></p>');
-    $("modalRoot").querySelectorAll("[data-buy]").forEach(function (b) {
+  // ── Packs ──────────────────────────────────────────────────────────────
+  // The only thing standing between a visitor and more generation. Clean:
+  // three packs, one line of context, nothing about how the site is built.
+  function packsRows(needed, balance) {
+    return '<div class="modal-packs">' + P.packs.map(function (pack) {
+      var covers = pack.credits + balance >= needed;
+      return '<div class="modal-pack' + (covers ? "" : " short") + '">' +
+        "<div><b>$" + pack.usd + "</b> · " + num(pack.credits) + " credits" +
+        "<span>" + (covers ? "credits never expire" : "doesn't cover this one") + "</span></div>" +
+        '<button class="btn small" type="button" data-buy="' + pack.id + '">Buy</button></div>';
+    }).join("") + "</div>";
+  }
+  function bindPacks(root, needed, balance, what) {
+    root.querySelectorAll("[data-buy]").forEach(function (b) {
       b.addEventListener("click", function () {
-        var id = b.dataset.buy, url = String(links[id] || "");
-        window.track("generate_intent", { source: "hero-packs", pack: id,
-          model: state.mode === "image" ? "image" : state.model,
+        var id = b.dataset.buy;
+        var links = (window.SITE_CONFIG && window.SITE_CONFIG.checkout) || {};
+        var url = String(links[id] || "");
+        window.track("generate_intent", { source: "packs", pack: id,
+          model: state.mode === "image" ? "image" : "video",
           resolution: state.mode === "image" ? state.imageResolution : state.resolution,
           duration: state.mode === "image" ? null : state.duration });
-        if (!/^https:\/\//.test(url)) {
-          $("packStatus").textContent = "Checkout links aren't configured yet, so we won't take money we can't honour. Your account and free images are real; packs follow the payment store's approval.";
+        if (/^https:\/\//.test(url)) {
+          if (!me.user) { pending = state.mode === "image" ? "image" : "video"; return authModal("signup"); }
+          location.href = url + (url.indexOf("?") < 0 ? "?" : "&") + "email=" + encodeURIComponent(me.user.email);
           return;
         }
-        // Credits land on the checkout email, so pre-fill the signed-in one.
-        location.href = url + (url.indexOf("?") < 0 ? "?" : "&") + "email=" + encodeURIComponent(me.user.email);
+        // Checkout isn't live yet. One short line and an email box — no
+        // explanation of stores, reviews or databases.
+        modal("<h3>Almost there</h3><p>Checkout opens shortly. Leave your email and we'll tell you the moment you can buy credits.</p>" +
+          '<form id="emailForm" class="authform"><input id="email" type="email" placeholder="you@example.com" autocomplete="email">' +
+          '<button class="btn" type="submit">Email me</button></form>' +
+          '<p class="hint" id="emailStatus" role="status"></p>');
+        $("emailForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var email = $("email").value.trim(), out = $("emailStatus");
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { out.textContent = "That doesn't look like an email address."; return; }
+          fetch("/api/event", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ event: "email_signup", page: location.pathname, email: email,
+              source: "packs-" + id }) })
+            .then(function (r) {
+              out.textContent = r.ok ? "Done — one email when checkout opens." : "That didn't go through. Try again in a minute.";
+              if (r.ok) $("email").value = "";
+            }).catch(function () { out.textContent = "Couldn't reach the server."; });
+        });
       });
     });
+  }
+  function packsModal(needed, balance, what) {
+    modal("<h3>Add credits</h3><p>" + esc(what) + " is <b>" + num(needed) + " credits</b>" +
+      (balance ? " and you have " + num(balance) : "") + ". One-time packs, no subscription.</p>" +
+      packsRows(needed, balance) +
+      '<p class="hint"><a href="pricing/">All prices</a></p>');
+    bindPacks($("modalRoot"), needed, balance, what);
   }
 
   function confirmModal(title, body, actionLabel, run) {
@@ -256,9 +186,7 @@
     var s = Math.round((Date.now() - started) / 1000);
     stage('<div class="gen-busy"><div class="gen-spinner" aria-hidden="true"></div>' +
       "<b>" + (kind === "image" ? "Making your image" : "Rendering your clip") + "</b>" +
-      "<p>" + s + "s so far. " + (kind === "image" ? "Images usually land in under a minute."
-        : "Clips take one to five minutes, longer with references.") +
-      " The result appears here" + (me.user ? " and stays in your history below" : "") + ".</p></div>");
+      "<p>" + s + "s" + (kind === "image" ? "" : " · clips take a few minutes") + "</p></div>");
   }
   function stageError(message, owner) {
     stage('<div class="gen-empty"><b>That didn\'t go through</b><p>' + esc(message) + "</p>" +
@@ -306,13 +234,16 @@
     if (d.imageURL) {
       stage('<div class="result gen-result"><img src="' + esc(d.imageURL) + '" alt="Your generated image">' +
         '<div class="btnrow"><a class="btn small" href="' + esc(d.imageURL) + '" download target="_blank" rel="noopener">Download</a>' +
-        '<button class="btn small ghost" id="useRef" type="button">Use as @Image1 in a video</button></div>' +
-        '<p class="hint">' + esc(d.note || "") + "</p>" + meta + "</div>");
+        '<button class="btn small ghost" id="useRef" type="button">Use in a video</button></div>' +
+        '<p class="hint">' + esc(d.note || "") + "</p>" + meta +
+        (owner || me.user ? "" : '<div class="gen-keepgoing"><b>Keep going</b>' +
+          packsRows(quote(), 0) + "</div>") + "</div>");
+      if (!owner && !me.user) bindPacks($("genStage"), quote(), 0, "A video like the one set up here");
       $("useRef").addEventListener("click", function () {
         fetch(d.imageURL).then(function (r) { return r.blob(); }).then(function (blob) {
           var reader = new FileReader();
           reader.onload = function () {
-            state.images.unshift({ name: "seedream.png", dataUri: reader.result });
+            state.images.unshift({ name: "image.png", dataUri: reader.result });
             state.mode = state.model;
             window.SD26.renderRefs(); window.SD26.render();
             $("heroPrompt").focus();
@@ -341,12 +272,30 @@
   function runImage(owner, allowPaid) {
     busy = true; $("heroGenerate").disabled = true;
     var started = Date.now(); stageBusy("image", started);
+    if (!owner && !me.user) {
+      // The guest's one free image. Real job, no account.
+      api("/api/free-image", { prompt: prompt(), ratio: state.ratio, resolution: state.imageResolution })
+        .then(function (d) {
+          if (d.error) {
+            busy = false; $("heroGenerate").disabled = false;
+            if (d.freeUsed || d._status === 402) {
+              freeAvailable = false; renderChrome();
+              stage('<div class="gen-empty"><b>' + esc(d.message || "That was your free image.") + "</b></div>");
+              return packsModal(P.images.creditsEach, 0, "Another image");
+            }
+            return stageError(d.message || "The image didn't go through.");
+          }
+          freeAvailable = false;
+          poll(d.job, "image", started, false);
+        }).catch(function () { busy = false; $("heroGenerate").disabled = false; stageError("Couldn't reach the server."); });
+      return;
+    }
     api("/api/image", { prompt: prompt(), ratio: state.ratio, resolution: state.imageResolution,
       allowPaid: Boolean(allowPaid) }, owner).then(function (d) {
       if (d.error && d.needsConfirmation && !owner) {
         busy = false; $("heroGenerate").disabled = false;
         if ((me.user.balance || 0) >= P.images.creditsEach)
-          confirmModal("Free images are done", esc(d.message), "Make it for 5 credits",
+          confirmModal("Your free image is used", esc(d.message), "Make it for 5 credits",
             function () { runImage(false, true); });
         else packsModal(P.images.creditsEach, d.balance || 0, "An image");
         return;
@@ -368,7 +317,7 @@
 
   function runVideo(owner) {
     if (state.images.length && !(me.setup && me.setup.uploads) && !me.uploads) {
-      return stageError("Reference-image storage (Vercel Blob) isn't connected yet, so references can't reach the provider. Remove them for a text-only clip, or connect Blob and try again. Nothing was charged.", owner);
+      return stageError("Reference uploads aren't connected yet. Remove them for a text-only clip. Nothing was charged.", owner);
     }
     busy = true; $("heroGenerate").disabled = true;
     var started = Date.now();
@@ -396,40 +345,42 @@
       if (me.user.freeImagesLeft > 0) return runImage(false, false);
       if (me.user.balance >= P.images.creditsEach)
         return confirmModal("5 credits for this image",
-          "Your free images are used. Balance " + num(me.user.balance) + ", " + num(me.user.balance - 5) + " after.",
-          "Generate image", function () { runImage(false, true); });
+          "Balance " + num(me.user.balance) + ", " + num(me.user.balance - 5) + " after.",
+          "Generate", function () { runImage(false, true); });
       return packsModal(P.images.creditsEach, me.user.balance, "An image");
     }
     var q = quote();
-    if (me.user.balance < q) return packsModal(q, me.user.balance, "This " + state.duration + "s " + modelName() + " clip");
+    if (me.user.balance < q) return packsModal(q, me.user.balance, "This " + state.duration + "s video");
     confirmModal(num(q) + " credits for this clip",
-      esc(modelName()) + " · " + state.resolution.replace("4k", "4K") + " · " + state.duration + "s · " + state.ratio +
+      state.resolution.replace("4k", "4K") + " · " + state.duration + "s · " + state.ratio +
       (state.images.length ? " · " + state.images.length + " reference(s)" : "") +
       ". Balance " + num(me.user.balance) + " now, " + num(me.user.balance - q) +
       " after. A failure or a blocked prompt brings every credit back; a clip that succeeds but isn't to your taste is charged, because the provider billed us.",
-      "Generate video", function () { runVideo(false); });
+      "Generate", function () { runVideo(false); });
   }
 
   $("heroGenerate").addEventListener("click", function () {
     if (busy) return;
     if (!prompt()) {
       $("heroPrompt").focus();
-      $("genNote").textContent = state.mode === "image"
-        ? "Describe the image first. A character or a product is the useful thing to make."
-        : "Write a prompt first — picture and sound together. The builder below writes a better one than a blank box.";
+      $("genNote").textContent = "Write a prompt first.";
       return;
     }
     var kind = state.mode === "image" ? "image" : "video";
     if (isOwnerMode()) {
       if (kind === "image") return runImage(true, false);   // the test he asked for, no ceremony
       return confirmModal("Owner test — real provider money",
-        esc(modelName()) + " · " + state.resolution.replace("4k", "4K") + " · " + state.duration +
+        state.resolution.replace("4k", "4K") + " · " + state.duration +
         "s, about $" + (P.apimartCostUSD(state.model, state.resolution, state.duration) || 0).toFixed(2) +
         " of APIMart balance. Failures are refunded upstream.",
         "Generate for real", function () { runVideo(true); });
     }
-    if (!me.publicGeneration) return notOpenModal();
-    if (!me.user) { pending = kind; return authModal("signup"); }
+    if (!me.user) {
+      // Guests: one free image runs for real; anything paid shows packs.
+      if (kind === "image" && freeAvailable) return runImage(false, false);
+      if (kind === "image") return packsModal(P.images.creditsEach, 0, "Another image");
+      return packsModal(quote(), 0, "This " + state.duration + "s video");
+    }
     proceed(kind);
   });
 
@@ -446,7 +397,7 @@
       $("genHistory").innerHTML = '<div class="gen-history"><h4>Your recent jobs</h4>' +
         d.jobs.slice(0, 8).map(function (j) {
           var what = j.kind === "image" ? "Image"
-            : (j.model === "draft" ? "2.5 Flash" : "Seedance 2.6") + " " + j.resolution + " " + j.duration + "s";
+            : "Video " + j.resolution + " " + j.duration + "s";
           var link = j.videoURL || j.imageURL;
           return '<div class="jobrow"><span><b>' + esc(what) + "</b> · " +
             (j.free ? "free" : j.credits + " credits") + " · " + esc(j.status) +
@@ -489,10 +440,11 @@
 
   api("/api/auth").then(function (d) {
     me = d; renderChrome(); loadHistory();
-    if (me.publicGeneration) {
-      var faq = $("faqCanGenerate");
-      if (faq) faq.textContent = "Yes — the generator is the first thing on this page. Five Seedream images are free with an account, video runs on credits that never expire, and the exact price is on the button before anything is charged.";
-    }
+
   }).catch(function () { renderChrome(); });
+  api("/api/free-image").then(function (d) {
+    if (typeof d.freeAvailable === "boolean") freeAvailable = d.freeAvailable;
+    renderChrome();
+  }).catch(function () {});
   renderChrome();
 })();

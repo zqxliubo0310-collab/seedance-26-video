@@ -285,7 +285,7 @@ redis.call('DECR', KEYS[1]); redis.call('DECR', KEYS[2]); redis.call('DECR', KEY
 redis.call('DECRBY', KEYS[4], ARGV[1])
 return {'ok'}`;
 
-// A free image that failed upstream shouldn't cost somebody one of five.
+// A free image that failed upstream shouldn't cost somebody their free one.
 // APIMart doesn't charge us for it either, so giving it back is free.
 async function unclaimFreeImage({ email, ref, deviceHash, ipHash, date, costMicro }) {
   const keys = [`freeused:${email}`, `freedev:${deviceHash}`, `freeip:${ipHash}`, `freebudget:${date}`, `idem:free:${ref}`, `idem:unfree:${ref}`];

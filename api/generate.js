@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
   const body = jsonBody(req);
   if (!body) return bad(res, 400, "Invalid JSON.");
   if (body.trial === true)
-    return bad(res, 400, "Video isn't free here — images are. New accounts get five free Seedream images; video runs on credits, and failures are refunded.");
+    return bad(res, 400, "Video isn't free here — images are. Your first image is free; video runs on credits, and failures are refunded.");
 
   const owner = isOwner(req);
   const model = body.model === "draft" ? "draft" : "flagship";

@@ -10,7 +10,7 @@ const pages = [
   ["/seedance-2-6-prompts/", "0.9", "Free Seedance 2.6 prompt builder: @Image1/@Video1/@Audio1 numbering, shot timing, 11-language dialogue, camera moves, sound, plus original templates"],
   ["/seedance-2-6-flash/", "0.8", "Seedance 2.6 Flash status: live in Dreamina/CapCut, no API we could verify as of 21 Dec 2026 (APIMart logged-in catalogue has no such model), with specs, list pricing and the 2.5 Flash draft tier"],
   ["/seedance-2-6-vs-kling-4-5/", "0.8", "Seedance 2.6 vs Kling 4.5 Preview on verified specs only, with cost per finished clip and a verdict by use case"],
-  ["/pricing/", "0.9", "Seedance 2.6 pricing: five free Seedream images, $5/$15/$39 one-time credit packs that never expire, every rate for the flagship, the 2.5 Flash draft tier and images, failures refunded. Checkout isn't open yet"],
+  ["/pricing/", "0.9", "Seedance 2.6 pricing: your first image free, $5/$15/$39 one-time credit packs that never expire, every rate for the flagship, the 2.5 Flash draft tier and images, failures refunded. Checkout isn't open yet"],
   ["/privacy/", "0.3", "Privacy"],
   ["/terms/", "0.3", "Terms: credits that never expire, refunds, free images and no free video"]
 ];
@@ -29,9 +29,8 @@ writeFileSync(new URL("./llms.txt", import.meta.url),
 
 An independent site for ByteDance's Seedance 2.6 video model, not affiliated
 with ByteDance. Its free prompt builder and cost calculator work without an
-account; video generation is not enabled yet, and the site says so rather
-than showing a fake progress bar. Its pricing page publishes the final rates
-anyway: five free Seedream images per new account, then 5 credits an image;
+account, and the first image is free with no account. Video runs on credits;
+checkout opens shortly. Its pricing page publishes the final rates: one free image with no account, then 5 credits an image;
 one-time packs of $5/500, $15/1,650 and $39/4,600 credits that never expire;
 flagship at 65 credits/second (720p), 165 (1080p) and 270 (4K), roughly
 Pollo's price without monthly expiry; a Seedance 2.5 Flash draft tier at 18

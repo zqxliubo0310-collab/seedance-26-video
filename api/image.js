@@ -2,7 +2,7 @@
 // ones left, five credits after that.
 //
 // Images carry the free offer because one costs us about 1.4 cents and
-// shows somebody their own character before they spend anything. Five per
+// shows somebody their own character before they spend anything. One per
 // account, and the claim is recorded before anything is submitted: account,
 // device and IP limits plus a dollar ceiling for the day all have to agree
 // in one atomic operation. The dollar ceiling is the one that bounds the
@@ -28,8 +28,8 @@ const RATIOS = ["1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3", "21:9"];
 const RESOLUTIONS = ["1K", "1.5K", "2K"];
 
 const FREE_REFUSALS = {
-  exhausted: "You've used your five free images. Images are five credits each from here, and a $5 pack makes a hundred of them.",
-  device: "This browser has already had its five free images, even though this account hasn't. Images are five credits each if you'd like to keep going.",
+  exhausted: "You've used your free image. Images are five credits each from here, and a $5 pack makes a hundred of them.",
+  device: "This browser has already had its free image. Images are five credits each if you'd like to keep going.",
   ip: "A lot of free images have come from this network already, so free ones are paused here. Paid images still work, at five credits each.",
   budget: "Today's free-image budget is spent. It's a small, deliberate ceiling and it resets at midnight Asia/Shanghai. Paid images still work."
 };
@@ -63,7 +63,7 @@ module.exports = async (req, res) => {
   if (!owner) {
     if (!publicOpen()) return bad(res, 503, "Accounts aren't open yet, so free images aren't either. The prompt builder is free and doesn't need one.");
     const user = await auth.currentUser(req);
-    if (!user) return bad(res, 401, "Sign in for your five free images. No card, just an email and a password.");
+    if (!user) return bad(res, 401, "Sign in to use credits.");
     job.email = user.email;
     job.deviceHash = auth.deviceHash(req);
     job.ipHash = auth.ipHash(req);

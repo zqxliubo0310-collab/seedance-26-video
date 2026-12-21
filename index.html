@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seedance 2.6 Video Generator - Create 4K Videos with Native Audio</title>
-<meta name="description" content="The Seedance 2.6 video generator is right at the top of this page: ByteDance's AI video model, 4-30s up to 4K with native audio, five free Seedream images and exact credits before you click. Public generation isn't open yet; the prompt builder and provider calculator are free today.">
+<meta name="description" content="The Seedance 2.6 video generator is right at the top of this page: ByteDance's AI video model, 4-30s up to 4K with native audio, your first image free with no account, and exact credits before you click.">
 <link rel="canonical" href="https://seedance-26-video-gpdc.vercel.app/">
 <meta property="og:url" content="https://seedance-26-video-gpdc.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Seedance 2.6 Video Generator - 4K Video with Native Audio">
-<meta property="og:description" content="Generate at the top of the page: 4-30s, up to 4K, native audio, exact credits before you click. Five images free, credits never expire.">
+<meta property="og:description" content="Generate at the top of the page: 4-30s, up to 4K, native audio, exact credits before you click. Your first image is free, credits never expire.">
 <meta property="og:image" content="https://seedance-26-video-gpdc.vercel.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Seedance 2.6 Video Generator","applicationCategory":"MultimediaApplication","operatingSystem":"Any browser","description":"Independent Seedance 2.6 video generator: 4-30 second clips up to 4K with native synchronized audio, Seedream images and image references, with exact credit prices before generation. Public generation opens once checkout can deliver credits; the prompt builder and provider calculator are free."}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Seedance 2.6 Video Generator","applicationCategory":"MultimediaApplication","operatingSystem":"Any browser","description":"Independent Seedance 2.6 video generator: 4-30 second clips up to 4K with native synchronized audio, Seedream images and image references, with exact credit prices before generation. The first image is free with no account."}
 </script>
 </head>
 <body>
@@ -34,17 +34,16 @@
 <header class="hero gen-hero" id="generator">
   <div class="gen-head">
     <h1>Seedance 2.6 <span class="grey">Video Generator</span></h1>
-    <p class="gen-sub">Five images free. Video on credits that never expire.</p>
+    <p class="gen-sub">Your first image is free.</p>
   </div>
 
   <div class="generator" id="generatorCard">
     <div class="gen-controls">
       <div class="gen-topline">
         <div class="gen-models" id="heroModelSeg" role="group" aria-label="Model">
-          <button type="button" data-v="image" aria-pressed="false"><b>Image</b><small>Seedream · 5 free</small></button>
-          <button type="button" data-v="flagship" aria-pressed="true"><b>Video</b><small>Seedance 2.6 · 65 credits/s</small></button>
+          <button type="button" data-v="image" aria-pressed="false"><b>Image</b></button>
+          <button type="button" data-v="flagship" aria-pressed="true"><b>Video</b></button>
         </div>
-        <span class="gen-status" id="genStatus"></span>
       </div>
 
       <textarea id="heroPrompt" aria-label="Prompt" placeholder="Describe the shot — picture and sound together. Name references as @Image1, @Image2…"></textarea>
@@ -52,7 +51,7 @@
       <div class="gen-refs" id="heroRefsRow">
         <label class="uploadbtn" id="heroDrop">+ References<input id="heroImgFile" type="file" accept="image/*" multiple></label>
         <div class="refs gen-ref-list" id="heroRefs"></div>
-        <span class="hint" id="heroRefHint">Optional. A character, a product, a place.</span>
+        <span class="hint" id="heroRefHint"></span>
       </div>
 
       <div class="gen-settings">
@@ -72,18 +71,17 @@
       <p class="hint gen-limit" id="heroLimitHint"></p>
 
       <div class="gen-buy">
-        <div class="gen-pricebox"><b id="genPrice">325 credits</b><span id="genPriceNote">$3.25 on the $5 pack</span></div>
+        <span class="gen-price" id="genPrice">325 credits</span>
         <span class="gen-account" id="genAccount"></span>
-        <button class="btn gen-go" id="heroGenerate" type="button">Generate video</button>
+        <button class="btn gen-go" id="heroGenerate" type="button">Generate</button>
       </div>
-      <p class="hint gen-note" id="genNote">Exact credits, checked again on the server. Failures come back in full.</p>
+      <p class="hint gen-note" id="genNote"></p>
     </div>
 
     <div class="gen-stage" id="genStage" aria-live="polite">
       <figure class="gen-example">
         <img src="assets/example-character.jpg" alt="Example character image: a woman in a deep red dress in a rain-soaked neon alley at night" width="800" height="1000">
-        <figcaption><b>Example.</b> An illustration we generated for this page — not Seedream or Seedance output, and not a customer's work. Your result replaces it the moment you generate. Start with a free image, use it as @Image1, and the video inherits your character.</figcaption>
-        <button class="btn small ghost" id="genTryImage" type="button">Make a free image</button>
+        <figcaption>Example — your result lands here.</figcaption>
       </figure>
     </div>
   </div>
@@ -187,7 +185,7 @@
   <h2 class="big">Image first.<br><span class="grey">Then the clip.</span></h2>
   <p class="lede"></p>
   <div class="cards">
-    <div class="mini"><span class="n">01</span><h3>Make a free image</h3><p>Five Seedream images per account, no card. Your character either looks right or they don't, and finding out costs nothing.</p></div>
+    <div class="mini"><span class="n">01</span><h3>Make a free image</h3><p>One free image, no account and no card. Your character either looks right or they don't, and finding out costs nothing.</p></div>
     <div class="mini"><span class="n">02</span><h3>Generate the clip</h3><p>Use that image as @Image1, pick the resolution and length, and see the exact credits before anything is charged.</p></div>
     <div class="mini"><span class="n">03</span><h3>Or take it elsewhere</h3><p>The <a href="seedance-2-6-prompts/">prompt builder</a> and the provider calculator stay free, with the API request already written for you.</p></div>
   </div>
@@ -210,12 +208,12 @@
   <h2 class="big">Questions</h2>
   <p class="lede"></p>
   <div class="faq">
-    <details open><summary>Can I generate a video here?</summary><p id="faqCanGenerate">The generator is the first thing on this page, and public generation isn't switched on yet. You can set up the exact shot, see the exact credits, and press Generate to leave an email for the day it opens — it won't pretend to render, and it won't take money before credits can land in an account.</p></details>
+    <details open><summary>Can I generate a video here?</summary><p id="faqCanGenerate">Your first image is free at the top of this page, with no account. Video runs on credits; checkout opens shortly, and until then the packs collect an email instead of money.</p></details>
     <details><summary>How do @Image references work?</summary><p>The first image you send is <code>@Image1</code>, the second <code>@Image2</code>, up to 30. Numbering is per type. The mistake that ruins first attempts is uploading a character and never naming it in the prompt.</p></details>
     <details><summary>Does audio cost extra?</summary><p>No. Providers charge per second by resolution either way, so turning sound off saves nothing. Write it into the prompt.</p></details>
     <details><summary>What about Seedance 2.6 Flash?</summary><p>Live in Dreamina and CapCut, but its API isn't open anywhere we could verify. BytePlus says within about a week of 18-19 December, and APIMart's logged-in catalogue has no such model — this site briefly repeated the opposite claim and has corrected it. 720p and 1080p, 20 references. The <a href="seedance-2-6-flash/">Flash page</a> has the status and the maths.</p></details>
-    <details><summary>Is there a free trial?</summary><p>Images, yes; video, no. New accounts will get five free Seedream images with no card, because an image costs us about 1.4¢ and your character either looks right or they don't. Four flagship video seconds cost about a dollar, so a free clip per sign-up gets farmed within a day — sites promising unlimited free 2.6 are burning money, running an older model, or about to stop. <a href="pricing/">Pricing</a> has the packs and every rate.</p></details>
-    <details><summary>What will generation cost here?</summary><p>Credit packs from $5, with no subscription and credits that never expire. Video here is Seedance 2.6 only — 65 credits a second at 720p, 165 at 1080p, 270 at 4K — so a five-second flagship clip is 325 credits — $3.25 on the smallest pack, about what Pollo charges without the month-end expiry. Images are five credits after your five free ones. Failures are refunded automatically; a clip that succeeds but isn't to your taste is charged, because the provider billed us for it. <a href="pricing/">The pricing page</a> doesn't hide any of it behind a sign-up.</p></details>
+    <details><summary>Is there a free trial?</summary><p>Images, yes; video, no. Your first image is free with no account at all, because an image costs us about 1.4¢ and your character either looks right or they don't. Four flagship video seconds cost about a dollar, so a free clip per sign-up gets farmed within a day — sites promising unlimited free 2.6 are burning money, running an older model, or about to stop. <a href="pricing/">Pricing</a> has the packs and every rate.</p></details>
+    <details><summary>What will generation cost here?</summary><p>Credit packs from $5, with no subscription and credits that never expire. Video here is Seedance 2.6 only — 65 credits a second at 720p, 165 at 1080p, 270 at 4K — so a five-second flagship clip is 325 credits — $3.25 on the smallest pack, about what Pollo charges without the month-end expiry. Images are five credits after your free one. Failures are refunded automatically; a clip that succeeds but isn't to your taste is charged, because the provider billed us for it. <a href="pricing/">The pricing page</a> doesn't hide any of it behind a sign-up.</p></details>
     <details><summary>What happens to my images?</summary><p>Reference images stay in your browser while you price and write. If you generate a video with them, they're uploaded to our storage at that moment so the provider can fetch them, because the provider won't accept files straight from a browser. The <a href="privacy/">privacy page</a> is specific about the rest.</p></details>
   </div>
 </section>

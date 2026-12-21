@@ -77,22 +77,16 @@
         d.append(img, s, x); box.appendChild(d);
       });
     });
-    $("heroRefHint").textContent = state.mode === "image"
-      ? "Prompt only — then use it as @Image1."
-      : state.images.length
-        ? state.images.length + " attached — name them @Image1, @Image2… in the prompt."
-        : "Optional. A character, a product, a place.";
+    $("heroRefHint").textContent = state.mode !== "image" && state.images.length
+      ? state.images.length + " attached — @Image1, @Image2…" : "";
     $("refHint").textContent = state.images.length
       ? state.images.length + " reference image(s). They stay in your browser until you generate a video with them; keep this exact order anywhere else too, or @Image1 won't be who you think it is."
       : "Optional, up to 30. The same list as the generator at the top — @Image numbering is the thing that ruins first attempts.";
   }
 
   function renderRefsHintOnly() {
-    $("heroRefHint").textContent = state.mode === "image"
-      ? "Prompt only — then use it as @Image1."
-      : state.images.length
-        ? state.images.length + " attached — name them @Image1, @Image2… in the prompt."
-        : "Optional. A character, a product, a place.";
+    $("heroRefHint").textContent = state.mode !== "image" && state.images.length
+      ? state.images.length + " attached — @Image1, @Image2…" : "";
   }
   function money(n) { return "$" + n.toFixed(2); }
   function render() {
@@ -130,23 +124,10 @@
     $("heroDurationRow").hidden = state.mode === "image";
     $("heroDrop").classList.toggle("disabled", state.mode === "image");
     $("heroImgFile").disabled = state.mode === "image";
-    $("heroLimitHint").textContent = state.mode === "image"
-      ? "One Seedream 5.0 Flash image. Use it as @Image1 and the video inherits your character."
-      : limits[1] < P.duration.max
-        ? "We sell this up to " + limits[1] + "s; the model goes to 30s, and one chargeback on a clip that expensive isn't worth it."
-        : (state.resolution === "1080p" || state.resolution === "4k"
-            ? "1080p and 4K come back as H.265 — download and VLC, rather than a player that might go black." : "");
-    if (state.mode === "image") {
-      $("genPrice").textContent = "5 free, then 5 credits";
-      $("genPriceNote").textContent = "No card for the free ones · Seedream 5.0 Flash";
-      $("heroGenerate").textContent = "Generate image";
-    } else {
-      var gq = P.quote(state.model, state.resolution, state.duration);
-      $("genPrice").textContent = gq.toLocaleString("en-US") + " credits";
-      $("genPriceNote").textContent = money(P.usdEquivalent(gq, "starter")) + " on the $5 pack · " +
-        money(P.usdEquivalent(gq, "studio")) + " on $39";
-      $("heroGenerate").textContent = "Generate video — " + gq.toLocaleString("en-US") + " credits";
-    }
+    $("heroLimitHint").textContent = state.mode !== "image" && limits[1] < P.duration.max ? "Up to " + limits[1] + "s here." : "";
+    // free image is still there and corrects the image price.
+    $("genPrice").textContent = state.mode === "image" ? "Free"
+      : P.quote(state.model, state.resolution, state.duration).toLocaleString("en-US") + " credits";
     renderRefsHintOnly();
     var dim = window.PRICING.dimensions[state.resolution][state.ratio];
     $("durationOut").textContent = state.duration + " seconds";
