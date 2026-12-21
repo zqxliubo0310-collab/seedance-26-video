@@ -12,5 +12,13 @@
 // seedance26tool.com, seedance26maker.com
 window.SITE_CONFIG = {
   domain: "https://seedance-26-video-gpdc.vercel.app",
-  siteName: "Seedance 2.6 Video Generator"
+  siteName: "Seedance 2.6 Video Generator",
+  // Waffo checkout links, keyed by the pack ids in pricing.js. EMPTY IS THE
+  // HONEST STATE: while a link is missing the pricing page says generation
+  // isn't open yet and offers the email list instead of a buy button. Fill
+  // these in only when all three are true — the Waffo store is approved,
+  // one real APIMart job has confirmed the Flash cost, and the ledger can
+  // deliver credits the moment payment lands. Taking $5 we can't honour
+  // costs a $1 refund fee and the customer.
+  checkout: { starter: "", creator: "", studio: "" }
 };

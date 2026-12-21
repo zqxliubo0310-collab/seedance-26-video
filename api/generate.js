@@ -96,8 +96,16 @@ module.exports = async (req, res) => {
 
   if (!(resolution in PRICING.creditsPerSecond[model])) return bad(res, 400, "Unsupported resolution for this model.");
   if (!PRICING.ratios.includes(ratio)) return bad(res, 400, "Unsupported aspect ratio.");
-  if (!Number.isInteger(duration) || duration < PRICING.duration.min || duration > PRICING.duration.max)
-    return bad(res, 400, `Duration must be a whole number from ${PRICING.duration.min} to ${PRICING.duration.max} seconds.`);
+  // Length caps are ours, not the model's: 4K stops at 10s and flagship
+  // 1080p at 15s, because a 30s 4K clip costs $30.33 and one chargeback
+  // wipes out several good orders. Enforced here so a hand-written request
+  // can't buy what the pricing page doesn't sell; owner tests included.
+  const limits = PRICING.limitsFor(model, resolution);
+  if (!Number.isInteger(duration) || duration < limits[0] || duration > limits[1])
+    return bad(res, 400, `We sell ${model === "flash" ? "Flash" : "flagship"} ${resolution === "4k" ? "4K" : resolution} from ${limits[0]} to ${limits[1]} seconds. ` +
+      (limits[1] < PRICING.duration.max
+        ? "The model itself goes to 30s — we cap it because one chargeback on a clip that expensive hurts more than the sale helps. Split the scene, or run it at 720p."
+        : "Duration has to be a whole number of seconds."));
   if (!prompt) return bad(res, 400, "A prompt is required.");
   if (prompt.length > 20000) return bad(res, 400, "That prompt is longer than the provider accepts.");
   if (images.length > maxImages) return bad(res, 400, `This model takes at most ${maxImages} reference images.`);

@@ -13,6 +13,8 @@
 
 const EVENTS = new Set(["page_view", "calculator_use", "prompt_copy", "generate_intent", "email_signup"]);
 const RES = new Set(["720p", "1080p", "4k", ""]);
+const PACKS = new Set(["starter", "creator", "studio", ""]);
+const MODELS = new Set(["flagship", "flash", ""]);
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ ok: false });
@@ -31,6 +33,10 @@ module.exports = async (req, res) => {
     ratio: /^(\d{1,2}:\d{1,2})?$/.test(String(b.ratio || "")) ? String(b.ratio || "") : "",
     refs: Number.isFinite(Number(b.refs)) ? Math.min(50, Math.max(0, Number(b.refs))) : null,
     source: String(b.source || "").replace(/[^\w-]/g, "").slice(0, 40),
+    // Which pack they reached for is the sharpest demand signal we have
+    // while checkout is closed, so it gets its own allowlisted field.
+    pack: PACKS.has(b.pack) ? b.pack : "",
+    model: MODELS.has(b.model) ? b.model : "",
     ref: String(b.ref || "").replace(/[^\w.-]/g, "").slice(0, 60),
     ts: new Date().toISOString()
   };

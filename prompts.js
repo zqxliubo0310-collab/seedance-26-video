@@ -198,10 +198,20 @@
     $("bChars").textContent = out.length + " characters · " + counts.Image + " image / " +
       counts.Video + " video / " + counts.Audio + " audio references · shots " + fmt(at) + "s of " + duration + "s";
     var rates = { "720p": [0.253, 0.102], "1080p": [0.622, 0.204], "4k": [1.011, null] }[$("bRes").value];
-    $("bCost").textContent = "This clip: $" + (rates[0] * duration).toFixed(2) + " on the flagship at " +
+    // The builder stays unrestricted — it's for running the prompt
+    // anywhere — so it says plainly when a length isn't one we sell.
+    var ours = window.PRICING ? window.PRICING.quote("flagship", $("bRes").value, duration) : null;
+    var flashOurs = window.PRICING ? window.PRICING.quote("flash", $("bRes").value, duration) : null;
+    $("bCost").innerHTML = "This clip: $" + (rates[0] * duration).toFixed(2) + " on the flagship at " +
       $("bRes").value + " (BytePlus list)" +
-      (rates[1] ? " · $" + (rates[1] * duration).toFixed(2) + " on Flash once its API opens" : " · Flash doesn't do 4K") +
-      " · three takes is $" + (rates[0] * duration * 3).toFixed(2);
+      (rates[1] ? " · $" + (rates[1] * duration).toFixed(2) + " on Flash" : " · Flash doesn't do 4K") +
+      " · three takes is $" + (rates[0] * duration * 3).toFixed(2) + "<br>" +
+      (ours ? "Here, when generation opens: <b>" + ours.toLocaleString("en-US") + " credits</b> flagship" +
+              (flashOurs ? " or <b>" + flashOurs.toLocaleString("en-US") + "</b> on Flash" : "") +
+              ' — <a href="../pricing/">packs from $5, credits never expire</a>.'
+            : "We don't sell flagship " + $("bRes").value + " at " + duration + "s" +
+              (flashOurs ? ", though Flash covers it for <b>" + flashOurs.toLocaleString("en-US") + " credits</b>" : "") +
+              '. <a href="../pricing/">The pricing page</a> explains the caps; the prompt itself is correct wherever you run it.');
     var w = $("bWarnings");
     w.innerHTML = "";
     w.hidden = !warnings.length;

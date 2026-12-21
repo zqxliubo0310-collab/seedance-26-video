@@ -2,40 +2,89 @@
 // Loaded by the browser (window.PRICING) AND required by the Vercel
 // functions (module.exports), so the credit cost a visitor sees can never
 // drift from the cost the server charges. The server still recomputes the
-// price itself — a client-sent credit number is never trusted.
+// price itself — a client-sent credit number is never trusted. The future
+// credit ledger must import packs, creditsPerSecond, durationLimits and
+// quote() from here rather than keeping its own copy.
 //
-// Economics (checked 2026-12-21, full table in README.md):
-//   100 credits = $1 list. Packs discount that, so the worst case for us
-//   is the largest pack: $49.99 / 6,000 = $0.008332 per credit.
+// Pricing decided 2026-12-21 after a competitor sweep (AiWings, Melies,
+// Oakgen, Seedance26.site, OpenClips, Pollo, Makify, Dreamina and others).
+// The old $9.99/$24.99/$49.99 packs are void. Real retail for flagship 720p
+// clusters at $0.34-$0.39/second, only 1.35-1.55x our $0.253 cost, and every
+// independent site that actually runs 2.6 starts at a $5 pack, not $9.99.
+// Annual-plan subsidy prices ($0.05-$0.26/s) sit below our API cost and we
+// don't chase them; we win on structure instead — no subscription, credits
+// that never expire, failures refunded, the exact credit price before you
+// press generate, and one real free Flash clip, which nobody in the sample
+// offers (their free credits all stop short of a single 2.6 clip).
+//
+//   Packs: $5/500 · $15/1,650 · $39/4,600 credits, one-time, never expire.
+//   Per second: Flash 17 (720p) / 34 (1080p); flagship 38 / 92 / 150 (4K).
+//   That makes flagship 720p $0.38/s on the $5 pack and $0.32/s on $39,
+//   Flash 720p $0.17-$0.14/s. 1 credit = $0.01 on the $5 pack, less above.
+//
+// Economics (rechecked 2026-12-21):
 //   Provider cost per second, no video input:
-//     flagship 720p $0.2527 · 1080p $0.6221 · 4K $1.0109 on APIMart, which
-//       is BytePlus list to the fourth decimal. Their advertised flat 20%
-//       discount doesn't show up on this model — their own worked examples
-//       ($1.26 for 5s 720p, $7.58 for 30s, Gold tier) are list price.
+//     flagship 720p $0.253 · 1080p $0.622 · 4K $1.011 (APIMart equals
+//       BytePlus list to the fourth decimal; their advertised flat 20%
+//       discount doesn't show up on this model).
 //     Flash    720p $0.102 · 1080p $0.204, which is BYTEPLUS LIST, not a
-//       verified APIMart rate: their Flash page hides numbers in a live
-//       table. The first real job logs data.cost; fix this from that line.
+//       verified APIMart rate. ⚠ UNTESTED RISK: APIMart's Flash page hides
+//       numbers in a live table, and one token-formula estimate put Flash
+//       720p nearer $0.16/s. At $0.16 the 17-credit Flash rate roughly
+//       breaks even on the $5 pack and loses money on $39. Do NOT sell
+//       Flash, or open the free trial, until one real job logs data.cost
+//       in /api/status and this comment gets the measured number.
 //   APIMart reserves per second and settles on actual tokens, so these are
 //   estimates for a 16:9 clip. Other ratios have other pixel counts.
-//   Every pack × resolution × duration combination stays profitable after
-//   ~5% payment fees and a 10% failed-generation assumption. See README.
+//   Waffo (docs.waffo.ai/mor/fees, updated 2026-12-16): cards 3.9% + $0.50,
+//   refund $1 with the original fee kept, first chargeback $25, payout 1%
+//   with a $10 MINIMUM per payout, settlement T+10 business days.
+//   Worst case per pack — every credit spent on flagship 1080p, the highest
+//   cost per credit ($0.00676), after card fees and 1% payout:
+//     $5  pack: net $4.26, provider $3.38, margin +$0.88 (~21%)
+//     $15 pack: net $13.78, provider $11.16, margin +$2.62 (~19%)
+//     $39 pack: net $36.61, provider $31.10, margin +$5.51 (~15%)
+//   Cost rising 5% still leaves all three profitable, and APIMart refunds
+//   failed jobs in full, so failures don't eat the margin. The trap is
+//   payout size: withdrawing $100 costs the $10 minimum, which can erase
+//   the small packs' margin entirely. Batch payouts toward $1,000.
+//   The $5 pack can't buy 4K (the shortest 4s clip is 600 credits). That's
+//   deliberate: 4K is a reason to step up to $15.
 //
-// MVP is text + image references only. Reference video / edit / extend are
-// billed on input + output duration, which breaks flat per-second pricing,
-// so they are not sold here until pricing for them is worked out properly.
+// What we deliberately don't sell:
+//   4K beyond 10s and flagship 1080p beyond 15s. A 30s 4K clip costs
+//   $30.33; one chargeback ($25 fee plus principal) wipes out several good
+//   orders. 720p and all of Flash stay open to 30s. These limits live in
+//   durationLimits below and the server enforces them — the slider clamping
+//   in the browser is only a courtesy.
+//   Reference video / edit / extend: billed on input + output duration,
+//   which breaks flat per-second pricing. The API returns 400.
+//   Subscriptions, annual plans and "unlimited": games for people with a
+//   cash pool betting you won't use what you bought.
 (function (root) {
   "use strict";
   var PRICING = {
     creditsPerSecond: {
-      flagship: { "720p": 50, "1080p": 125, "4k": 200 },
-      flash: { "720p": 20, "1080p": 40 }
+      flagship: { "720p": 38, "1080p": 92, "4k": 150 },
+      flash: { "720p": 17, "1080p": 34 }
     },
+    // One-time packs. Credits never expire, there's no subscription, and
+    // the checkout links live in config.js (empty until Waffo approves the
+    // store and the ledger can actually deliver credits).
     packs: [
-      { id: "starter", name: "Starter", usd: 9.99, credits: 1000 },
-      { id: "creator", name: "Creator", usd: 24.99, credits: 2800 },
-      { id: "studio", name: "Studio", usd: 49.99, credits: 6000 }
+      { id: "starter", name: "Starter", usd: 5, credits: 500 },
+      { id: "creator", name: "Creator", usd: 15, credits: 1650 },
+      { id: "studio", name: "Studio", usd: 39, credits: 4600 }
     ],
     duration: { min: 4, max: 30 },
+    // What we'll sell, per model and resolution. The model itself does 30s
+    // at 4K; we cap it because one chargeback on a $30 clip hurts more than
+    // the sale helps. api/generate.js enforces this, owner tests included.
+    durationLimits: {
+      flagship: { "720p": [4, 30], "1080p": [4, 15], "4k": [4, 10] },
+      flash: { "720p": [4, 30], "1080p": [4, 30] }
+    },
+    refund: { unusedPackDays: 14, failedJobsInCredits: true, usedPacks: false },
     ratios: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
     // Output pixel sizes, shown to visitors so they know what they're
     // pricing. APIMart takes resolution + size rather than pixels, so these
@@ -60,13 +109,36 @@
     trial: { model: "flash", resolution: "720p", duration: 4, perAccount: 1 }
   };
 
+  PRICING.limitsFor = function (model, resolution) {
+    var m = PRICING.durationLimits[model];
+    return (m && m[resolution]) || null;
+  };
+
+  // Credits for one clip, or null when we don't sell that combination —
+  // including lengths past the caps above, so the server and every page
+  // refuse the same things for the same reason.
   PRICING.quote = function (model, resolution, duration) {
     var tiers = PRICING.creditsPerSecond[model];
-    if (!tiers || !(resolution in tiers)) return null;
+    var limits = PRICING.limitsFor(model, resolution);
+    if (!tiers || !(resolution in tiers) || !limits) return null;
     duration = Number(duration);
-    if (!Number.isInteger(duration) ||
-        duration < PRICING.duration.min || duration > PRICING.duration.max) return null;
+    if (!Number.isInteger(duration) || duration < limits[0] || duration > limits[1]) return null;
     return tiers[resolution] * duration;
+  };
+
+  // What a credit amount is worth in dollars on a given pack (default: the
+  // $5 pack, where 1 credit is exactly a cent). Pages must name the pack
+  // they used, because the bigger packs make the same clip cheaper.
+  PRICING.usdEquivalent = function (credits, packId) {
+    var pack = PRICING.packs.filter(function (x) { return x.id === packId; })[0] || PRICING.packs[0];
+    return credits * pack.usd / pack.credits;
+  };
+
+  // Whole seconds a pack buys at one setting, for the pricing page.
+  PRICING.secondsInPack = function (packId, model, resolution) {
+    var pack = PRICING.packs.filter(function (x) { return x.id === packId; })[0];
+    var rate = (PRICING.creditsPerSecond[model] || {})[resolution];
+    return pack && rate ? Math.floor(pack.credits / rate) : null;
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = PRICING;
@@ -74,7 +146,8 @@
 })(typeof window !== "undefined" ? window : globalThis);
 
 // ── What the public calculator shows ───────────────────────────────────────
-// The site doesn't sell credits. It shows what the clip costs at the
+// The calculator stays a traffic tool even now that packs exist. It
+// shows what the clip costs at the
 // providers that actually have the model, checked 2026-12-21. Kling's
 // numbers are a subscriber promo through 21 Dec 2026, labelled as such
 // everywhere they appear.

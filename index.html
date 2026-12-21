@@ -24,6 +24,7 @@
   <a class="logo" href="./">seedance<em>2.6</em></a>
   <a href="#examples">Examples</a>
   <a href="#workbench">Price a clip</a>
+  <a href="pricing/">Pricing</a>
   <a href="seedance-2-6-flash/">Flash</a>
   <a href="seedance-2-6-vs-kling-4-5/">vs Kling 4.5</a>
   <a class="navcta" href="seedance-2-6-prompts/">Build my prompt — free</a>
@@ -109,7 +110,7 @@
 <section class="block" id="workbench">
   <div class="head-row">
     <h2 class="big">Know the price<br><span class="grey">before you render.</span></h2>
-    <p class="lede">Set the shot up exactly as you'd submit it. The number updates as you move things — no account, no credits.</p>
+    <p class="lede">Set the shot up exactly as you'd submit it. You'll see the providers' price and ours, side by side — no account needed for either.</p>
   </div>
   <div class="panel">
     <div class="work-grid">
@@ -120,6 +121,8 @@
         <label class="drop" id="drop">Add images — a character, a product, a location<input id="imgFile" type="file" accept="image/*" multiple></label>
         <div class="refs" id="refs"></div>
         <p class="hint" id="refHint"></p>
+        <label class="f">Model</label>
+        <div class="seg" id="modelSeg"><button type="button" data-v="flagship" aria-pressed="true">Seedance 2.6</button><button type="button" data-v="flash" aria-pressed="false">2.6 Flash — cheaper</button></div>
         <div class="row">
           <div><label class="f">Resolution</label>
             <div class="seg" id="resSeg"><button type="button" data-v="720p" aria-pressed="true">720p</button><button type="button" data-v="1080p" aria-pressed="false">1080p</button><button type="button" data-v="4k" aria-pressed="false">4K</button></div></div>
@@ -128,6 +131,7 @@
         </div>
         <label class="f" for="duration">Duration — <span id="durationOut">5 seconds</span></label>
         <input id="duration" type="range" min="4" max="30" step="1" value="5">
+        <p class="hint" id="limitHint"></p>
         <label class="check"><input type="checkbox" id="audio" checked><span>Native audio. It costs nothing extra — leave it on.</span></label>
         <div class="notice" id="refWarn" hidden></div>
       </div>
@@ -135,6 +139,7 @@
         <div class="cap">This clip</div>
         <div class="amount" id="costHeadline">$1.27 <small>at BytePlus list</small></div>
         <p class="hint" id="costAttempts"></p>
+        <div class="ourprice" id="ourPrice"></div>
         <div class="out" id="costSize">1280×720 · 24fps · 16:9</div>
         <details class="fold" style="border:0;margin-top:8px;padding-top:8px">
           <summary>Compare every provider</summary>
@@ -151,7 +156,7 @@
       <a class="btn ghost" href="seedance-2-6-prompts/">Build my prompt — free</a>
     </div>
     <div class="notice info" id="intentPanel" hidden>
-      <b>Generation isn't open here yet.</b> The tools are free; rendering happens at the providers below. We're counting clicks like yours to decide whether to fund an API account — that one counted.
+      <b>Generation isn't open here yet.</b> The <a href="pricing/">prices are set</a> — packs from $5, credits that never expire, one free Flash clip — but checkout waits until we've run real jobs and credits can land the moment you pay. That click counted.
       <p style="margin:12px 0 8px">One email if it opens? Nothing else, ever.</p>
       <form id="emailForm" style="display:flex;gap:8px;flex-wrap:wrap">
         <input id="email" type="email" placeholder="you@example.com" autocomplete="email" style="flex:1;min-width:200px;width:auto">
@@ -200,7 +205,8 @@
     <details><summary>How do @Image references work?</summary><p>The first image you send is <code>@Image1</code>, the second <code>@Image2</code>, up to 30. Numbering is per type. The mistake that ruins first attempts is uploading a character and never naming it in the prompt.</p></details>
     <details><summary>Does audio cost extra?</summary><p>No. Providers charge per second by resolution either way, so turning sound off saves nothing. Write it into the prompt.</p></details>
     <details><summary>What about Seedance 2.6 Flash?</summary><p>Live in Dreamina and CapCut, and already callable on APIMart as <code>seedance-2-6-flash</code>, even though BytePlus still lists its own Flash API as coming soon. 720p and 1080p, 20 references. The <a href="seedance-2-6-flash/">Flash page</a> has the status and the maths.</p></details>
-    <details><summary>Is there a free trial?</summary><p>Four flagship seconds cost about a dollar in provider fees, so a free one per sign-up gets farmed within a day. Sites promising unlimited free 2.6 are burning money, running an older model, or about to stop.</p></details>
+    <details><summary>Is there a free trial?</summary><p>There will be one real clip: four seconds of Flash at 720p, no card and no watermark, when generation opens. Four flagship seconds cost about a dollar in provider fees, so a free one per sign-up gets farmed within a day — sites promising unlimited free 2.6 are burning money, running an older model, or about to stop. Most free credits elsewhere stop just short of a single 2.6 clip; ours is a clip. <a href="pricing/">Pricing</a> has the packs and every rate.</p></details>
+    <details><summary>What will generation cost here?</summary><p>Credit packs from $5, with no subscription and credits that never expire. Flash runs 17 credits a second at 720p and the flagship 38, so a five-second flagship clip is 190 credits — $1.90 on the smallest pack. Failures are refunded automatically; a clip that succeeds but isn't to your taste is charged, because the provider billed us for it. <a href="pricing/">The pricing page</a> doesn't hide any of it behind a sign-up.</p></details>
     <details><summary>What happens to my images?</summary><p>Nothing. They never leave your browser, and closing the tab erases them. The <a href="privacy/">privacy page</a> is specific about what we do count.</p></details>
   </div>
 </section>
@@ -224,7 +230,7 @@
 <footer><div class="wrap">
   <nav>
     <a href="./">Price a clip</a><a href="seedance-2-6-prompts/">Prompt builder</a>
-    <a href="seedance-2-6-flash/">Flash</a><a href="seedance-2-6-vs-kling-4-5/">vs Kling 4.5</a>
+    <a href="pricing/">Pricing</a><a href="seedance-2-6-flash/">Flash</a><a href="seedance-2-6-vs-kling-4-5/">vs Kling 4.5</a>
     <a href="privacy/">Privacy</a><a href="terms/">Terms</a>
   </nav>
   <p>An independent tool, not affiliated with, endorsed by, or connected to ByteDance, Volcano Engine, BytePlus, Dreamina or CapCut. Seedance is ByteDance's model and trademark. Film on this site illustrates our prompts and is not Seedance output. Specs and prices checked 21 December 2026.</p>

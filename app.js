@@ -6,13 +6,13 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var state = { resolution: "720p", ratio: "16:9", duration: 5, audio: true, images: [] };
+  var state = { model: "flagship", resolution: "720p", ratio: "16:9", duration: 5, audio: true, images: [] };
   var calcTimer = null;
   function priced() {  // one calculator_use per burst of fiddling, not per pixel of slider
     clearTimeout(calcTimer);
     calcTimer = setTimeout(function () {
       window.track("calculator_use", { resolution: state.resolution, duration: state.duration,
-        ratio: state.ratio, refs: state.images.length });
+        ratio: state.ratio, refs: state.images.length, model: state.model });
     }, 1200);
   }
 
@@ -26,7 +26,7 @@
       render(); priced();
     });
   }
-  seg("resSeg", "resolution"); seg("ratioSeg", "ratio");
+  seg("modelSeg", "model"); seg("resSeg", "resolution"); seg("ratioSeg", "ratio");
   $("duration").addEventListener("input", function () { state.duration = Number(this.value); render(); priced(); });
   $("audio").addEventListener("change", function () { state.audio = this.checked; render(); });
   $("prompt").addEventListener("input", render);
@@ -60,6 +60,25 @@
 
   function money(n) { return "$" + n.toFixed(2); }
   function render() {
+    var P = window.PRICING;
+    // Flash has no 4K, and we cap 4K at 10s and flagship 1080p at 15s.
+    // The slider clamps here so the workbench never quotes a clip the
+    // server would refuse; api/generate.js enforces the same limits.
+    var k = $("resSeg").querySelector('[data-v="4k"]');
+    k.hidden = state.model === "flash";
+    if (state.model === "flash" && state.resolution === "4k") {
+      state.resolution = "1080p";
+      $("resSeg").querySelectorAll("button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.v === state.resolution)); });
+    }
+    var limits = P.limitsFor(state.model, state.resolution);
+    var slider = $("duration");
+    slider.min = limits[0]; slider.max = limits[1];
+    state.duration = Math.min(Math.max(state.duration, limits[0]), limits[1]);
+    slider.value = state.duration;
+    $("limitHint").textContent = limits[1] < P.duration.max
+      ? "We sell this up to " + limits[1] + "s, though the model goes to 30s. Providers below will sell you the longer clip; their prices here are for the length shown."
+      : "";
     var dim = window.PRICING.dimensions[state.resolution][state.ratio];
     $("durationOut").textContent = state.duration + " seconds";
     $("costSize").textContent = dim[0] + "×" + dim[1] + " · 24fps · " + state.ratio;
@@ -73,8 +92,19 @@
         "<br><span style='font-size:13px;color:var(--faint)'>" + p.note + "</span></td><td>" + cell + "</td></tr>";
     }).join("");
     $("costRows").innerHTML = rows;
-    var flagship = 0.253 * state.duration * (state.resolution === "720p" ? 1 : state.resolution === "1080p" ? 0.622 / 0.253 : 1.011 / 0.253);
-    $("costHeadline").innerHTML = money(flagship) + ' <small>at BytePlus list</small>';
+    var listRate = (state.model === "flash" ? { "720p": 0.102, "1080p": 0.204 }
+      : { "720p": 0.253, "1080p": 0.622, "4k": 1.011 })[state.resolution];
+    var flagship = listRate * state.duration;
+    $("costHeadline").innerHTML = money(flagship) + ' <small>at BytePlus list' +
+      (state.model === "flash" ? ", Flash" : "") + '</small>';
+    // Our price sits under theirs, never instead of it. The calculator is
+    // the reason people come here, and it stays useful to someone who'd
+    // rather pay APIMart directly.
+    var credits = P.quote(state.model, state.resolution, state.duration);
+    $("ourPrice").innerHTML = 'Here, when generation opens: <b>' + credits.toLocaleString("en-US") +
+      ' credits</b> — ' + money(P.usdEquivalent(credits, "starter")) + ' on the $5 pack, ' +
+      money(P.usdEquivalent(credits, "studio")) + ' on the $39 one. Credits never expire and ' +
+      'failures come back automatically. <a href="pricing/">See pricing</a>';
     $("costAttempts").textContent = "Budget for attempts, not clips: three takes of this is " +
       money(flagship * 3) + ", and ten is " + money(flagship * 10) +
       ". Audio and image references don't add anything — the provider charges by the second.";
@@ -82,7 +112,7 @@
     var prompt = $("prompt").value.trim();
     $("outPrompt").textContent = prompt || "Your prompt appears here, ready to paste. The builder writes a better one than a blank box does.";
     var task = {
-      model: "seedance-2-6",
+      model: state.model === "flash" ? "seedance-2-6-flash" : "seedance-2-6",
       prompt: (prompt || "<your prompt>").replace(/@Image(\d+)/g, "@\u56fe\u7247$1"),
       size: state.ratio, resolution: state.resolution, duration: state.duration,
       generate_audio: state.audio
