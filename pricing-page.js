@@ -84,7 +84,15 @@
       btn.textContent = "Buy " + pack.credits.toLocaleString("en-US") + " credits — $" + pack.usd;
       btn.addEventListener("click", function () {
         window.track("generate_intent", { source: "pricing-checkout", pack: id });
-        location.href = url;
+        // Credits land on the checkout email, so pre-fill the signed-in one.
+        // Waffo's purchase links take ?email= for exactly this; typing a
+        // different address there would strand the pack on another account.
+        fetch("/api/auth").then(function (r) { return r.json(); }).then(function (d) {
+          var target = url;
+          if (d.user && d.user.email)
+            target += (url.indexOf("?") < 0 ? "?" : "&") + "email=" + encodeURIComponent(d.user.email);
+          location.href = target;
+        }).catch(function () { location.href = url; });
       });
       return;
     }

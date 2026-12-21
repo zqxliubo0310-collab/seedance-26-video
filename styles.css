@@ -152,3 +152,19 @@ footer p{font-size:13px;color:var(--faint);max-width:78ch;margin:0;line-height:1
 .ourprice{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;font-size:14.5px;color:var(--muted)}
 .ourprice b{color:var(--ink);font-size:17px}
 @media(max-width:900px){.packs{grid-template-columns:1fr}}
+/* studio: real generation, shown only when the server says it's open */
+.studio{border-top:1px solid var(--line);margin-top:36px;padding-top:30px}
+.studio h3{font-size:21px;letter-spacing:-.02em;margin:0 0 8px}
+.studio h4{font-size:15px;margin:32px 0 6px}
+.studio>p{color:var(--muted);max-width:62ch;margin:0 0 18px}
+.studio-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
+.balance{background:var(--soft);border-radius:999px;padding:8px 16px;font-size:14px;color:var(--muted)}
+.balance b{color:var(--ink)}
+.authform{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.authform input{flex:1;min-width:200px;width:auto}
+input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 15px;font:15px/1.5 var(--sans);color:var(--ink);outline:0}
+.linklike{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.result{margin:22px 0 4px}
+.result img,.result video{width:100%;border-radius:var(--radius);background:#141312;margin-bottom:14px}
+.jobrow{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+.jobrow b{color:var(--ink)}

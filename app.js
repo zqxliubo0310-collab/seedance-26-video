@@ -200,4 +200,8 @@
     if (carried) { $("prompt").value = carried; sessionStorage.removeItem("seedancePrompt"); }
   } catch (e) { /* private mode */ }
   renderRefs(); render();
+  // studio.js drives real generation from this same state, so the clip
+  // somebody priced is the clip they buy. It stays hidden until the
+  // server says public generation is open.
+  window.SD26 = { state: state, render: render };
 })();
