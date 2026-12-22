@@ -22,8 +22,11 @@
 // subsidy prices ($0.05-$0.26/s, below our API cost).
 //
 //   Packs: $5/500 · $15/1,650 · $39/4,600 credits, one-time, never expire.
-//   Per second: flagship 2.6 65 (720p) / 165 (1080p) / 270 (4K);
-//               draft 2.5 Flash 18 (480p) / 35 (720p).
+//   Per second: flagship 2.6 65 (720p) / 165 (1080p) / 270 (4K).
+//               Video sold here is Seedance 2.6 only. The unused draft
+//               rates below (18 at 480p / 35 at 720p) are kept so owner
+//               tests can still price a 2.5 Flash job; they are not a
+//               public product.
 //   Images: Seedream, one free per person (guests included), then 5 credits each.
 //   Video has NO free trial. Images are the free thing, because a free
 //   image costs us 1.4 cents and a free flagship clip costs a dollar.
@@ -38,8 +41,8 @@
 //     people's blogs claimed earlier on 2026-12-21 — this site repeated
 //     that claim for a few hours and has since corrected it everywhere.
 //     BytePlus says its own 2.6 Flash API opens within about a week of
-//     18-19 Dec. Until a provider we use really has it, the cheap tier
-//     here is 2.5 Flash and every page labels it 2.5.
+//     18-19 Dec. Until a provider we use really has it, this site still
+//     sells Seedance 2.6 only and does not offer 2.5 Flash.
 //   ⚠ TOP-UP TRAP: a single APIMart top-up under $10 credits only 80% of
 //     it. $5 in buys $4 of balance, which silently raises every cost
 //     above by 25% and eats most of the margin on the $39 pack. $10 and
@@ -48,13 +51,12 @@
 //
 // Margins at these rates (gross, before payment fees):
 //   Flagship 720p keeps 61% on the $5 pack down to 54% on $39; 1080p and
-//   4K are similar. The draft tier is the thinnest: 2.5 Flash 720p costs
-//   $0.142 against $0.35/$0.32/$0.30, about 59% down to 52%. Images keep
-//   roughly 71% on $5 and 66% on $39 at Seedream Flash cost.
+//   4K are similar. Images keep roughly 71% on $5 and 66% on $39 at
+//   Seedream Flash cost. 2.5 Flash is not sold here.
 //   Waffo (docs.waffo.ai/mor/fees): cards 3.9% + $0.50, refund $1 with the
 //   original fee kept, payout 1% with a $10 MINIMUM, settlement T+10
-//   business days. Worst case per pack — every credit spent on draft 720p,
-//   the highest cost per credit ($0.00406), after card fees and 1% payout:
+//   business days. Worst case per pack after card fees and 1% payout
+//   (the unused draft-720p figures below are historical, not a product):
 //     $5  pack: net ~$4.26, provider $2.03, margin ~+$2.23 (~52% of net)
 //     $15 pack: net ~$13.78, provider $6.69, margin ~+$7.09 (~51%)
 //     $39 pack: net ~$36.61, provider $18.66, margin ~+$17.95 (~49%)
@@ -62,7 +64,7 @@
 //   size still matters — withdrawing $100 costs the $10 minimum. Batch
 //   payouts, and note the $5 pack can't buy flagship 1080p at all (the
 //   shortest clip is 660 credits) let alone 4K (1,080). That's deliberate:
-//   $5 is for 720p, drafts and images; $15 is where 1080p starts.
+//   $5 is for 720p and images; $15 is where 1080p starts.
 //
 // Free images: one per person, no account needed. The owner set the
 // guest ceiling at 5 provider Credits a day; at 0.144 Credits an image
@@ -72,8 +74,8 @@
 // What we deliberately don't sell:
 //   4K beyond 10s and flagship 1080p beyond 15s. A 30s 4K clip costs
 //   $30.33; one chargeback wipes out several good orders. Flagship 720p
-//   and all of the draft tier stay open to 30s. These limits live in
-//   durationLimits below and the server enforces them.
+//   stays open to 30s. These limits live in durationLimits below and the
+//   server enforces them.
 //   Reference video / edit / extend: billed on input + output duration,
 //   which breaks flat per-second pricing. The API returns 400.
 //   Subscriptions, annual plans and "unlimited": games for people with a
@@ -83,8 +85,8 @@
   var PRICING = {
     creditsPerSecond: {
       flagship: { "720p": 65, "1080p": 165, "4k": 270 },
-      // Seedance 2.5 Flash, labelled as 2.5 everywhere it appears. 2.6
-      // Flash has no API yet; when it does, this is the row it replaces.
+      // Not sold. Kept only so owner tests can still quote a 2.5 Flash
+      // job. Public generation refuses this model. 2.6 Flash has no API yet.
       draft: { "480p": 18, "720p": 35 }
     },
     // One-time packs. Credits never expire, there's no subscription, and

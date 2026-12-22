@@ -230,19 +230,15 @@
     var res = $("bRes").value;
     var listRate = { "720p": 0.253, "1080p": 0.622, "4k": 1.011 }[res];
     // The builder stays unrestricted — it's for running the prompt
-    // anywhere — so it says plainly when a length isn't one we sell. The
-    // draft tier is 2.5 Flash and only covers 480p/720p, so it simply
-    // isn't quoted at 1080p or 4K.
+    // anywhere — so it says plainly when a length isn't one we sell.
+    // Video here is Seedance 2.6 only; there is no 2.5 Flash draft quote.
     var ours = window.PRICING ? window.PRICING.quote("flagship", res, duration) : null;
-    var draftOurs = window.PRICING ? window.PRICING.quote("draft", res, duration) : null;
     $("bCost").innerHTML = L("This clip: $", "คลิปนี้: $") + (listRate * duration).toFixed(2) + L(" on the 2.6 flagship at ", " ที่รุ่นหลัก 2.6 ความละเอียด ") +
       res + L(" (BytePlus list) · three takes is $", " (ราคา BytePlus) · สามเทคคือ $") + (listRate * duration * 3).toFixed(2) + "<br>" +
       (ours ? L("Here, when generation opens: <b>", "ที่นี่ เมื่อเปิดสร้าง: <b>") + ours.toLocaleString("en-US") + L(" credits</b> flagship", " เครดิต</b> รุ่นหลัก") +
-              (draftOurs ? L(" or <b>", " หรือ <b>") + draftOurs.toLocaleString("en-US") + L("</b> as a 2.5 Flash draft", "</b> เป็นดราฟต์ 2.5 Flash") : "") +
               L(' — <a href="../pricing/">packs from $5, credits never expire</a>.',
                 ' — <a href="../pricing/">แพ็กเริ่ม $5 เครดิตไม่หมดอายุ</a>')
             : L("We don't sell flagship ", "ที่นี่ไม่ขายรุ่นหลัก ") + res + L(" at ", " ที่ ") + duration + L("s", " วินาที") +
-              (draftOurs ? L(", though a 2.5 Flash draft covers it for <b>", " แต่ดราฟต์ 2.5 Flash ครอบคลุมได้ที่ <b>") + draftOurs.toLocaleString("en-US") + L(" credits</b>", " เครดิต</b>") : "") +
               L('. <a href="../pricing/">The pricing page</a> explains the caps; the prompt itself is correct wherever you run it.',
                 ' <a href="../pricing/">หน้าราคา</a> อธิบายเพดานไว้ พรอมต์ยังใช้ได้ทุกที่ที่คุณรัน'));
     var thaiNote = $("bThaiNote");
