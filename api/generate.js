@@ -30,7 +30,7 @@ const jobs = require("./_lib/jobs.js");
 const store = require("./_lib/store.js");
 const auth = require("./_lib/auth.js");
 const records = require("./_lib/records.js");
-const { screen } = require("./_lib/moderation.js");
+const { scanPrompt } = require("./_lib/moderation.js");
 const { publicOpen, bad, jsonBody, today, minute, micro, LIMITS, providerOutOfMoney } = require("./_lib/http.js");
 const { isOwner } = require("./_lib/owner.js");
 
@@ -79,8 +79,12 @@ module.exports = async (req, res) => {
     if (!ok) return bad(res, 400, "Reference images have to be uploaded here first, so we know what we're sending the provider.");
   }
 
-  const blocked = screen(prompt);
-  if (blocked) return bad(res, 400, blocked.message, { screened: blocked.id, charged: false });
+  const mod = await scanPrompt(prompt);
+  if (!mod.allowed) return bad(res, mod.status, mod.message, {
+    screened: mod.id, charged: false,
+    moderationRequestId: mod.requestId || undefined,
+    reasonCode: mod.reasonCode || undefined
+  });
 
   const credits = PRICING.quote(model, resolution, duration);
   if (credits == null) return bad(res, 400, "That combination isn't for sale.");
@@ -93,7 +97,10 @@ module.exports = async (req, res) => {
   const date = today();
   const job = { ref, kind: "video", model, resolution, duration, ratio, prompt,
     credits: owner ? 0 : credits, estimatedUSD, date, refs: images.length,
-    status: "processing", createdAt: new Date().toISOString(), email: null, owner };
+    status: "processing", createdAt: new Date().toISOString(), email: null, owner,
+    moderation: { source: "waffo_prompt_sift", action: mod.action, reasonCode: mod.reasonCode,
+      requestId: mod.requestId, requestIds: mod.requestIds, semanticStatus: mod.semanticStatus,
+      checkedAt: mod.checkedAt } };
 
   if (!owner) {
     if (!publicOpen()) return bad(res, 503, "Generation isn't open to the public yet. The prices are set and the tools are free; checkout waits until credits can land the moment you pay.");
@@ -136,13 +143,13 @@ module.exports = async (req, res) => {
     job.status = "unknown"; job.refunded = true;
     job.message = "The connection dropped during submission, so we don't know whether the job was created.";
     if (store.available()) { await records.saveJob(job); await records.refund(job, "submission unknown"); }
-    console.log("SD26_JOB " + JSON.stringify({ event: "submit_unknown", ref, model, resolution, duration, estimatedUSD, credits: job.credits, owner }));
+    console.log("SD26_JOB " + JSON.stringify({ event: "submit_unknown", ref, model, resolution, duration, estimatedUSD, credits: job.credits, owner, moderationRequestId: mod.requestId }));
     return bad(res, 502, "The connection dropped during submission, so we don't know whether the job was created. Your credits are back, and we won't resubmit it for you — if a clip turns up in your history later, it was free.");
   }
   if (!out.ok) {
     job.status = "error"; job.refunded = true; job.message = out.message;
     if (store.available()) { await records.saveJob(job); await records.refund(job, "provider refused"); }
-    console.log("SD26_JOB " + JSON.stringify({ event: "submit_refused", ref, model, resolution, duration, estimatedUSD, providerStatus: out.status }));
+    console.log("SD26_JOB " + JSON.stringify({ event: "submit_refused", ref, model, resolution, duration, estimatedUSD, providerStatus: out.status, moderationRequestId: mod.requestId }));
     const broke = providerOutOfMoney(out.status, out.message);
     return res.status(502).json({ error: true, charged: false, refunded: true,
       message: broke
@@ -156,7 +163,7 @@ module.exports = async (req, res) => {
   const signed = jobs.sign({ taskId: out.taskId, ref, model, resolution, duration, ratio,
     estimatedUSD, credits: job.credits, owner, accountId: job.email, ts: Date.now() });
   console.log("SD26_JOB " + JSON.stringify({ event: "submitted", ref, taskId: out.taskId, model, resolution,
-    duration, refs: images.length, estimatedUSD, credits: job.credits, owner }));
+    duration, refs: images.length, estimatedUSD, credits: job.credits, owner, moderationRequestId: mod.requestId }));
   return res.status(202).json({ job: signed, ref, taskId: out.taskId, status: "processing",
     credits: job.credits, balance: job.balanceAfter, estimatedUSD: owner ? estimatedUSD : undefined,
     raw: owner ? out.raw : undefined, message: "Poll /api/status?job=<job> every 5-10 seconds." });

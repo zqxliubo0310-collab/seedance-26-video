@@ -14,6 +14,8 @@ Object.assign(process.env, {
   STORE_MEMORY: "1", GENERATION_ENABLED: "1", PUBLIC_GENERATION: "1",
   APIMART_API_KEY: "test-key-not-real", OWNER_TEST_TOKEN: "owner-token-for-tests-0123456789",
   WAFFO_WEBHOOK_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }),
+  WAFFO_MERCHANT_ID: "MER_test",
+  WAFFO_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }),
   WAFFO_STORE_ID: "STO_test", WAFFO_ENVIRONMENT: "prod",
   DAILY_SPEND_LIMIT_USD: "50", FREE_IMAGE_DAILY_SPEND_USD: "2", RATE_PER_MINUTE: "100"
 });
@@ -25,6 +27,9 @@ let nextOutcome = "completed";       // completed | failed | refuse | broke
 globalThis.fetch = async (url, opts = {}) => {
   const u = String(url);
   const json = (status, data) => ({ ok: status < 300, status, json: async () => data });
+  if (u.includes("/v1/actions/verification/scan-prompt"))
+    return json(200, { data: { action: "allow", reasonCode: "allowed", matchedCategories: [],
+      requestId: "REQ_test", semanticStatus: "scored" } });
   if (u.includes("/v1/usage")) return json(200, { data: { total: { amount_usd: 0 } } });
   if (u.includes("/videos/generations") || u.includes("/images/generations")) {
     if (nextOutcome === "refuse") return json(400, { error: { message: "Content review rejected this prompt." } });

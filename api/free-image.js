@@ -30,7 +30,7 @@ const crypto = require("crypto");
 const PRICING = require("../pricing.js");
 const apimart = require("./_lib/apimart.js");
 const jobs = require("./_lib/jobs.js");
-const { screen } = require("./_lib/moderation.js");
+const { scanPrompt } = require("./_lib/moderation.js");
 const { bad, jsonBody, today, providerOutOfMoney } = require("./_lib/http.js");
 
 const RATIOS = ["1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3", "21:9"];
@@ -119,8 +119,12 @@ module.exports = async (req, res) => {
   if (prompt.length > 5000) return bad(res, 400, "That prompt is too long.");
   if (!RATIOS.includes(ratio)) return bad(res, 400, "Unsupported aspect ratio.");
   if (!RESOLUTIONS.includes(resolution)) return bad(res, 400, "Unsupported resolution.");
-  const blocked = screen(prompt);
-  if (blocked) return bad(res, 400, blocked.message, { screened: blocked.id, charged: false });
+  const mod = await scanPrompt(prompt);
+  if (!mod.allowed) return bad(res, mod.status, mod.message, {
+    screened: mod.id, charged: false,
+    moderationRequestId: mod.requestId || undefined,
+    reasonCode: mod.reasonCode || undefined
+  });
   if (tooFast(req)) return bad(res, 429, "Slow down a moment, then try again.");
 
   const s = state(req);
@@ -157,7 +161,10 @@ module.exports = async (req, res) => {
   const ref = crypto.randomUUID();
   const signed = jobs.sign({ taskId: out.taskId, ref, model: "seedream", kind: "image", resolution,
     duration: null, ratio, estimatedUSD: PRICING.images.costUSDEach, credits: 0,
-    owner: false, accountId: null, guest: true, ts: Date.now() });
+    owner: false, accountId: null, guest: true, ts: Date.now(),
+    moderationRequestId: mod.requestId });
+  console.log("SD26_JOB " + JSON.stringify({ event: "guest_image_submitted", ref, taskId: out.taskId,
+    moderationRequestId: mod.requestId, moderationAction: mod.action, reasonCode: mod.reasonCode }));
   return res.status(202).json({ job: signed, ref, status: "processing", free: true, credits: 0 });
 };
 
