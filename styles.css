@@ -128,6 +128,8 @@ footer{border-top:1px solid var(--line);margin-top:110px;padding:44px 0 56px}
 footer nav{display:flex;gap:26px;flex-wrap:wrap;font-size:14px;margin-bottom:18px}
 footer nav a{color:var(--muted);text-decoration:none}
 footer p{font-size:13px;color:var(--faint);max-width:78ch;margin:0;line-height:1.65}
+footer p+p{margin-top:8px}
+footer p a{text-decoration:underline}
 @media(max-width:900px){.hero-grid,.work-grid{grid-template-columns:1fr;gap:32px}.stats,.cards,.cards.four{grid-template-columns:1fr 1fr}.pricebox{position:static}.top{gap:18px}.top a:not(.logo):not(.navcta){display:none}}
 @media(max-width:640px){.wrap{padding:0 20px}.hero{padding-top:36px}.hero-film{aspect-ratio:4/5;margin-top:36px}.films,.stats,.cards,.cards.four,.row,.row3{grid-template-columns:1fr}section.block{padding-top:76px}.stats{padding-top:64px}.panel,.card{padding:26px 22px}.promptbar{left:12px;right:12px;bottom:12px;width:auto}table{font-size:13.5px}.final{padding:96px 0 80px}}
 @media(max-width:700px){.prose table,article table,.panel table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}td,th{min-width:110px}td:first-child,th:first-child{min-width:130px}}

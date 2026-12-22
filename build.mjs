@@ -12,7 +12,8 @@ const pages = [
   ["/seedance-2-6-vs-kling-4-5/", "0.8", "Seedance 2.6 vs Kling 4.5 Preview on verified specs only, with cost per finished clip and a verdict by use case"],
   ["/pricing/", "0.9", "Seedance 2.6 pricing: your first image free, $5/$15/$39 one-time credit packs that never expire, every rate for the flagship, the 2.5 Flash draft tier and images, failures refunded. Checkout isn't open yet"],
   ["/privacy/", "0.3", "Privacy"],
-  ["/terms/", "0.3", "Terms: credits that never expire, refunds, free images and no free video"]
+  ["/terms/", "0.3", "Terms: credits that never expire, refunds, free images and no free video"],
+  ["/support/", "0.3", "Customer support: email zqx0310liubo@gmail.com for account, refund and generation questions"]
 ];
 const today = new Date().toISOString().slice(0, 10);
 
