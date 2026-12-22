@@ -46,6 +46,10 @@ module.exports = async (req, res) => {
     return bad(res, 400, "Video isn't free here — images are. Your first image is free; video runs on credits, and failures are refunded.");
 
   const owner = isOwner(req);
+  // Video sold to the public is Seedance 2.6 only. Owner tests may still
+  // call the older 2.5 Flash path; customers may not.
+  if (body.model === "draft" && !owner)
+    return bad(res, 400, "Video on this site is Seedance 2.6 only. We don't sell a Seedance 2.5 Flash draft tier.");
   const model = body.model === "draft" ? "draft" : "flagship";
   const resolution = String(body.resolution || "");
   const duration = Number(body.duration);
@@ -61,7 +65,7 @@ module.exports = async (req, res) => {
   // wipes out several good orders. Owner tests included.
   const limits = PRICING.limitsFor(model, resolution);
   if (!Number.isInteger(duration) || duration < limits[0] || duration > limits[1])
-    return bad(res, 400, `We sell ${model === "draft" ? "the 2.5 Flash draft tier at" : "flagship"} ${resolution === "4k" ? "4K" : resolution} from ${limits[0]} to ${limits[1]} seconds. ` +
+    return bad(res, 400, `We sell ${model === "draft" ? "owner draft tests at" : "flagship"} ${resolution === "4k" ? "4K" : resolution} from ${limits[0]} to ${limits[1]} seconds. ` +
       (limits[1] < PRICING.duration.max
         ? "The model itself goes to 30s — we cap it because one chargeback on a clip that expensive hurts more than the sale helps. Split the scene, or run it at 720p."
         : "Duration has to be a whole number of seconds."));

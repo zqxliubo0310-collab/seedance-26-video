@@ -165,9 +165,12 @@ check("provider cost isn't shown to customers", s.body.cost === undefined && s.b
 s = await call(status, { method: "GET", query: { job: r.body.job } });
 check("a stranger with the link can't poll it", s.statusCode === 401);
 
-nextOutcome = "failed";
 r = await call(generate, { cookie: ada, body: { model: "draft", resolution: "720p", duration: 10, prompt: "Rain on awnings." } });
-check("draft tier charges 35/s", r.body.credits === 350 && r.body.balance === 975, r.body);
+check("public draft tier is refused", r.statusCode === 400 && /Seedance 2\.6 only/i.test(r.body.message), r.body);
+check("refused draft doesn't take credits", (await store.getInt("balance:ada@example.com")) === 1325);
+nextOutcome = "failed";
+r = await call(generate, { cookie: ada, body: { model: "flagship", resolution: "720p", duration: 10, prompt: "Rain on awnings." } });
+check("flagship 720p charges 65/s", r.body.credits === 650 && r.body.balance === 675, r.body);
 s = await call(status, { method: "GET", cookie: ada, query: { job: r.body.job } });
 check("failure refunds in full", s.body.status === "error" && s.body.refunded && s.body.balance === 1325, s.body);
 s = await call(status, { method: "GET", cookie: ada, query: { job: r.body.job } });
@@ -214,7 +217,7 @@ check("free-image budget tracked separately", (await store.getInt(`freebudget:${
 process.env.PUBLIC_GENERATION = "0";
 r = await call(auth, { method: "GET", cookie: ada });
 check("switch off: homepage is told generation isn't open", r.body.publicGeneration === false && r.body.user === null);
-r = await call(generate, { cookie: ada, body: { model: "draft", resolution: "480p", duration: 4, prompt: "Anyone there?" } });
+r = await call(generate, { cookie: ada, body: { model: "flagship", resolution: "720p", duration: 4, prompt: "Anyone there?" } });
 check("switch off: public generation refused", r.statusCode === 503);
 r = await call(generate, { headers: { "x-owner-token": process.env.OWNER_TEST_TOKEN },
   body: { model: "draft", resolution: "480p", duration: 4, prompt: "Owner test still works." } });

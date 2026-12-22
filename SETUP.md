@@ -72,7 +72,7 @@ every balance on a cold start.
 
 1. Redeploy, then check `/api/auth` still says `publicGeneration:false`.
 2. Test-mode purchase end to end: buy the $5 pack with a test card, watch
-   the credits land, generate a draft clip, refund the order, watch them go.
+   the credits land, generate a flagship clip, refund the order, watch them go.
 3. Publish the products, put the live links in `config.js`, set
    `WAFFO_ENVIRONMENT=prod` with the production public key.
 4. `PUBLIC_GENERATION=1`, redeploy. The workbench grows the account panel
