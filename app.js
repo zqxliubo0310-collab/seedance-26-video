@@ -6,6 +6,7 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var L = window.L || function (en) { return en; };
   // Two tabs: Image and Video. Video is always the real Seedance 2.6
   // flagship — the 2.5 draft tier isn't sold on this site, and nothing
   // here can set state.model to it. mode is what the generator makes;
@@ -72,21 +73,23 @@
         var img = document.createElement("img"); img.src = im.dataUri; img.alt = im.name;
         var s = document.createElement("span"); s.textContent = "@Image" + (i + 1);
         var x = document.createElement("button"); x.type = "button"; x.textContent = "×";
-        x.title = "Remove @Image" + (i + 1);
+        x.title = L("Remove @Image", "ลบ @Image") + (i + 1);
         x.addEventListener("click", function () { state.images.splice(i, 1); renderRefs(); render(); });
         d.append(img, s, x); box.appendChild(d);
       });
     });
     $("heroRefHint").textContent = state.mode !== "image" && state.images.length
-      ? state.images.length + " attached — @Image1, @Image2…" : "";
+      ? state.images.length + L(" attached — @Image1, @Image2…", " ภาพที่แนบ — @Image1, @Image2…") : "";
     $("refHint").textContent = state.images.length
-      ? state.images.length + " reference image(s). They stay in your browser until you generate a video with them; keep this exact order anywhere else too, or @Image1 won't be who you think it is."
-      : "Optional, up to 30. The same list as the generator at the top — @Image numbering is the thing that ruins first attempts.";
+      ? state.images.length + L(" reference image(s). They stay in your browser until you generate a video with them; keep this exact order anywhere else too, or @Image1 won't be who you think it is.",
+        " ภาพอ้างอิง ภาพจะอยู่ในเบราว์เซอร์จนกว่าจะสร้างวิดีโอ ถ้าไปใช้ที่อื่น ให้เรียงลำดับแบบนี้ ไม่งั้น @Image1 อาจไม่ใช่คนที่คุณคิด")
+      : L("Optional, up to 30. The same list as the generator at the top — @Image numbering is the thing that ruins first attempts.",
+        "ไม่บังคับ สูงสุด 30 ภาพ รายการเดียวกับตัวสร้างด้านบน — การเรียงเลข @Image คือจุดที่ทำให้ครั้งแรกพังบ่อยที่สุด");
   }
 
   function renderRefsHintOnly() {
     $("heroRefHint").textContent = state.mode !== "image" && state.images.length
-      ? state.images.length + " attached — @Image1, @Image2…" : "";
+      ? state.images.length + L(" attached — @Image1, @Image2…", " ภาพที่แนบ — @Image1, @Image2…") : "";
   }
   function money(n) { return "$" + n.toFixed(2); }
   function render() {
@@ -105,7 +108,8 @@
     state.duration = Math.min(Math.max(state.duration, limits[0]), limits[1]);
     slider.value = state.duration;
     $("limitHint").textContent = limits[1] < P.duration.max
-      ? "We sell this up to " + limits[1] + "s, though the model goes to 30s. Providers below will sell you the longer clip; their prices here are for the length shown."
+      ? L("We sell this up to " + limits[1] + "s, though the model goes to 30s. Providers below will sell you the longer clip; their prices here are for the length shown.",
+        "ที่นี่ขายได้สูงสุด " + limits[1] + " วินาที แม้โมเดลทำได้ถึง 30 วินาที ผู้ให้บริการด้านล่างอาจขายคลิปที่ยาวกว่า ราคาที่แสดงเป็นของความยาวที่เลือก")
       : "";
     // ── Keep the first-screen generator in lockstep ─────────────────────
     $("heroModelSeg").querySelectorAll("button").forEach(function (b) {
@@ -120,25 +124,25 @@
     $("heroRatio").value = state.ratio;
     var hSlider = $("heroDuration");
     hSlider.min = limits[0]; hSlider.max = limits[1]; hSlider.value = state.duration;
-    $("heroDurationOut").textContent = state.duration + " seconds";
+    $("heroDurationOut").textContent = state.duration + L(" seconds", " วินาที");
     $("heroDurationRow").hidden = state.mode === "image";
     $("heroDrop").classList.toggle("disabled", state.mode === "image");
     $("heroImgFile").disabled = state.mode === "image";
-    $("heroLimitHint").textContent = state.mode !== "image" && limits[1] < P.duration.max ? "Up to " + limits[1] + "s here." : "";
+    $("heroLimitHint").textContent = state.mode !== "image" && limits[1] < P.duration.max ? L("Up to " + limits[1] + "s here.", "ที่นี่สูงสุด " + limits[1] + " วินาที") : "";
     // free image is still there and corrects the image price.
-    $("genPrice").textContent = state.mode === "image" ? "Free"
-      : P.quote(state.model, state.resolution, state.duration).toLocaleString("en-US") + " credits";
+    $("genPrice").textContent = state.mode === "image" ? L("Free", "ฟรี")
+      : P.quote(state.model, state.resolution, state.duration).toLocaleString("en-US") + L(" credits", " เครดิต");
     renderRefsHintOnly();
     var dim = window.PRICING.dimensions[state.resolution][state.ratio];
-    $("durationOut").textContent = state.duration + " seconds";
+    $("durationOut").textContent = state.duration + L(" seconds", " วินาที");
     $("costSize").textContent = dim[0] + "×" + dim[1] + " · 24fps · " + state.ratio;
     var rows = window.PRICING.providerRates.map(function (p) {
       var rate = p.perSecond[state.resolution];
       var cell = rate == null
-        ? (p.id === "kling" && state.resolution === "720p" ? "no 720p — 480p draft " + money(0.014 * state.duration) + " / 1080p " + money(0.072 * state.duration)
-           : "not offered")
+        ? (p.id === "kling" && state.resolution === "720p" ? L("no 720p — 480p draft ", "ไม่มี 720p — ดราฟต์ 480p ") + money(0.014 * state.duration) + " / 1080p " + money(0.072 * state.duration)
+           : L("not offered", "ไม่มีให้บริการ"))
         : "<b>" + money(rate * state.duration) + "</b> <span style='color:var(--faint)'>($" + rate.toFixed(3) + "/s)</span>";
-      return "<tr><td><b>" + p.name + "</b>" + (p.available ? "" : " <span class='badge'>API not open</span>") +
+      return "<tr><td><b>" + p.name + "</b>" + (p.available ? "" : L(" <span class='badge'>API not open</span>", " <span class='badge'>API ยังไม่เปิด</span>")) +
         "<br><span style='font-size:13px;color:var(--faint)'>" + p.note + "</span></td><td>" + cell + "</td></tr>";
     }).join("");
     $("costRows").innerHTML = rows;
@@ -146,21 +150,25 @@
       : { "720p": 0.253, "1080p": 0.622, "4k": 1.011 })[state.resolution];
     var flagship = listRate * state.duration;
     $("costHeadline").innerHTML = money(flagship) + " <small>" +
-      (state.model === "draft" ? "at APIMart, 2.5 Flash" : "at BytePlus list") + "</small>";
+      (state.model === "draft" ? L("at APIMart, 2.5 Flash", "ที่ APIMart, 2.5 Flash") : L("at BytePlus list", "ตามราคา BytePlus")) + "</small>";
     // Our price sits under theirs, never instead of it. The calculator is
     // the reason people come here, and it stays useful to someone who'd
     // rather pay APIMart directly.
     var credits = P.quote(state.model, state.resolution, state.duration);
-    $("ourPrice").innerHTML = 'On this site: <b>' + credits.toLocaleString("en-US") +
-      ' credits</b> — ' + money(P.usdEquivalent(credits, "starter")) + ' on the $5 pack, ' +
-      money(P.usdEquivalent(credits, "studio")) + ' on the $39 one. Credits never expire and ' +
-      'failures come back automatically. <a href="pricing/">See pricing</a>';
-    $("costAttempts").textContent = "Budget for attempts, not clips: three takes of this is " +
-      money(flagship * 3) + ", and ten is " + money(flagship * 10) +
-      ". Audio and image references don't add anything — the provider charges by the second.";
+    $("ourPrice").innerHTML = L('On this site: <b>', 'บนเว็บนี้: <b>') + credits.toLocaleString("en-US") +
+      L(' credits</b> — ', ' เครดิต</b> — ') + money(P.usdEquivalent(credits, "starter")) + L(' on the $5 pack, ', ' จากแพ็ก $5, ') +
+      money(P.usdEquivalent(credits, "studio")) + L(' on the $39 one. Credits never expire and ', ' จากแพ็ก $39 เครดิตไม่หมดอายุ และ') +
+      L('failures come back automatically. <a href="pricing/">See pricing</a>',
+        'ถ้าสร้างไม่สำเร็จ เครดิตคืนอัตโนมัติ <a href="pricing/">ดูราคา</a>');
+    $("costAttempts").textContent = L("Budget for attempts, not clips: three takes of this is ",
+      "คิดงบจากจำนวนเทค ไม่ใช่คลิปเดียว: สามเทคของคลิปนี้คือ ") +
+      money(flagship * 3) + L(", and ten is ", " และสิบเทคคือ ") + money(flagship * 10) +
+      L(". Audio and image references don't add anything — the provider charges by the second.",
+        " เสียงและภาพอ้างอิงไม่คิดเพิ่ม — ผู้ให้บริการคิดตามวินาที");
 
     var prompt = $("prompt").value.trim();
-    $("outPrompt").textContent = prompt || "Your prompt appears here, ready to paste. The builder writes a better one than a blank box does.";
+    $("outPrompt").textContent = prompt || L("Your prompt appears here, ready to paste. The builder writes a better one than a blank box does.",
+      "พรอมต์จะปรากฏที่นี่ พร้อมคัดลอก ตัวสร้างพรอมต์เขียนได้ดีกว่ากล่องว่าง");
     var task = {
       model: state.model === "draft" ? "seedance-2-5-flash" : "seedance-2-6",
       prompt: (prompt || "<your prompt>").replace(/@Image(\d+)/g, "@\u56fe\u7247$1"),
@@ -186,8 +194,10 @@
     });
     var w = $("refWarn");
     w.hidden = !warn.length;
-    if (warn.length) w.textContent = "⚠ Your prompt mentions " + warn.join(", ") + " but you've only added " +
-      state.images.length + " image(s) here. Add them in order, or fix the numbers — providers don't always tell you.";
+    if (warn.length) w.textContent = L("⚠ Your prompt mentions ", "⚠ พรอมต์พูดถึง ") + warn.join(", ") +
+      L(" but you've only added ", " แต่คุณเพิ่มไว้เพียง ") +
+      state.images.length + L(" image(s) here. Add them in order, or fix the numbers — providers don't always tell you.",
+        " ภาพที่นี่ เพิ่มตามลำดับ หรือแก้เลข — ผู้ให้บริการไม่ได้แจ้งเสมอ");
     document.dispatchEvent(new CustomEvent("sd26:render"));
   }
 

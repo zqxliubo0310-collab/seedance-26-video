@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>พรอมต์ Seedance 2.6 | เครื่องมือสร้างพรอมต์ฟรี + เทมเพลต</title>
+<meta name="description" content="สร้างพรอมต์ Seedance 2.6 ฟรี ไม่ต้องมีบัญชี: เรียงเลข @Image1/@Video1/@Audio1 จังหวะช็อต บทพูดภาษาไทยพร้อมลิปซิงก์ กล้อง เสียง และสิ่งที่ไม่ต้องการ พร้อมเทมเพลตต้นฉบับ">
+<link rel="canonical" href="https://seedance-26-video-gpdc.vercel.app/th/seedance-2-6-prompts/">
+<link rel="alternate" hreflang="en" href="https://seedance-26-video-gpdc.vercel.app/seedance-2-6-prompts/">
+<link rel="alternate" hreflang="th" href="https://seedance-26-video-gpdc.vercel.app/th/seedance-2-6-prompts/">
+<link rel="alternate" hreflang="x-default" href="https://seedance-26-video-gpdc.vercel.app/seedance-2-6-prompts/">
+<meta property="og:url" content="https://seedance-26-video-gpdc.vercel.app/th/seedance-2-6-prompts/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="พรอมต์ Seedance 2.6 | เครื่องมือสร้างพรอมต์ฟรี + เทมเพลต">
+<meta property="og:description" content="ตัวสร้างพรอมต์ฟรีสำหรับ Seedance 2.6 เรียงเลขอ้างอิง จังหวะช็อต บทพูด 11 ภาษา รวมภาษาไทย ไม่ต้องมีบัญชี">
+<meta property="og:image" content="https://seedance-26-video-gpdc.vercel.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"ตัวสร้างพรอมต์ Seedance 2.6","inLanguage":"th",
+"applicationCategory":"MultimediaApplication","operatingSystem":"Any browser",
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+"description":"เครื่องมือในเบราว์เซอร์ที่ประกอบพรอมต์ Seedance 2.6 พร้อมเลขอ้างอิง @Image @Video @Audio จังหวะช็อต บทพูด และการเคลื่อนกล้อง"}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="top">
+  <a class="logo" href="../">seedance<em>2.6</em></a>
+  <a href="../#examples">ตัวอย่าง</a>
+  <a href="../#workbench">คำนวณราคา</a>
+  <a href="../pricing/">ราคา</a>
+  <a href="./">พรอมต์</a>
+  <span class="lang-switch" role="navigation" aria-label="ภาษา"><a href="/seedance-2-6-prompts/" hreflang="en" lang="en">EN</a><span aria-hidden="true">|</span><a href="/th/seedance-2-6-prompts/" hreflang="th" lang="th" aria-current="page">ไทย</a></span>
+  <a class="navcta" href="#builder">สร้างพรอมต์ — ฟรี</a>
+</nav>
+
+<header class="hero" style="padding-bottom:24px">
+  <span class="pill"><i></i> ฟรี · ไม่ต้องมีบัญชี · ทำงานในเบราว์เซอร์</span>
+  <div class="hero-grid"><h1>พรอมต์ Seedance 2.6 <span class="grey">ตัวสร้างฟรี</span></h1>
+  <div class="hero-side"><p>เรียงเลขอ้างอิงให้ถูก ช็อตรวมกันได้จริง บทพูดพร้อมลิปซิงก์ งานบัญชีเป็นหน้าที่ของคอมพิวเตอร์</p><a class="btn" href="#builder">เริ่มสร้าง ↓</a></div></div>
+</header>
+
+<section class="card" id="builder">
+  <h2>1 · คลิป</h2>
+  <div class="row">
+    <div>
+      <label class="f" for="bDuration">ความยาว — <span id="bDurationOut">12 วินาที</span></label>
+      <input id="bDuration" type="range" min="4" max="30" step="1" value="12">
+    </div>
+    <div>
+      <label class="f" for="bRes">ความละเอียดที่ตั้งเป้า</label>
+      <select id="bRes"><option value="720p" selected>720p</option><option value="1080p">1080p</option><option value="4k">4K</option></select>
+    </div>
+  </div>
+  <label class="f" for="bScene">ฉาก — อยู่ที่ไหน แสงเป็นอย่างไร</label>
+  <textarea id="bScene" style="min-height:72px"></textarea>
+</section>
+
+<section class="card">
+  <h2>2 · ภาพอ้างอิง</h2>
+  <p class="hint">ภาพ 30 วิดีโอ 10 เสียง 10 แท็กจะเรียงเลขใหม่เองเมื่อคุณแก้ไข</p>
+  <div id="refList"></div>
+  <button class="btn ghost small" id="addRef" type="button">+ เพิ่มภาพอ้างอิง</button>
+</section>
+
+<section class="card">
+  <h2>3 · ช็อต</h2>
+  <p class="hint">หนึ่งการกระทำต่อหนึ่งช็อต ไทม์โค้ดคำนวณและตรวจให้</p>
+  <div id="shotList"></div>
+  <button class="btn ghost small" id="addShot" type="button">+ เพิ่มช็อต</button>
+</section>
+
+<section class="card">
+  <h2>4 · บทพูด เสียง และสไตล์</h2>
+  <p class="hint">สิบเอ็ดภาษา รวมภาษาไทย พร้อมลิปซิงก์ เก็บบทให้สั้น</p>
+  <div id="lineList"></div>
+  <button class="btn ghost small" id="addLine" type="button">+ เพิ่มบทพูด</button>
+  <label class="f" for="bSound">เสียง — เอฟเฟกต์ บรรยากาศ ดนตรี</label>
+  <input id="bSound" type="text" placeholder="ฝนตกบนหลังคาสังกะสี กาต้มน้ำคลิกดับ ไม่มีดนตรี">
+  <label class="f" for="bStyle">สไตล์</label>
+  <input id="bStyle" type="text" placeholder="Photoreal, 35mm, shallow depth of field, warm practicals">
+  <label class="f">สิ่งที่ไม่ต้องการ</label>
+  <label class="check"><input type="checkbox" class="neg" value="No text, no watermark, no subtitles" checked><span>ไม่มีข้อความ ลายน้ำ หรือซับไตเติล</span></label>
+  <label class="check"><input type="checkbox" class="neg" value="No extra people entering the frame"><span>ไม่มีคนอื่นเข้าเฟรม</span></label>
+  <label class="check"><input type="checkbox" class="neg" value="No morphing faces, no extra limbs, hands stay anatomically correct" checked><span>ใบหน้าไม่เพี้ยน ไม่มีแขนขาเกิน</span></label>
+  <label class="check"><input type="checkbox" class="neg" value="No camera shake, no sudden zooms"><span>กล้องไม่สั่น ไม่ซูมกะทันหัน</span></label>
+  <label class="check"><input type="checkbox" class="neg" value="No slow motion"><span>ไม่มีสโลว์โมชัน</span></label>
+  <label class="f" for="bNegExtra">สิ่งอื่นที่ต้องการตัดออก</label>
+  <input id="bNegExtra" type="text" placeholder="no hands, no second bottle">
+</section>
+
+<section class="card">
+  <h2>พรอมต์ของคุณ</h2>
+  <p class="hint">ค่าเริ่มต้นส่งออกพรอมต์ภาษาอังกฤษที่จัดรูปแล้ว เพื่อให้โมเดลทำงานเสถียรกว่า ด้านล่างมีคำอธิบายภาษาไทยสั้น ๆ บทพูดยังคงภาษาที่คุณเลือก รวมภาษาไทย</p>
+  <pre id="bOut"></pre>
+  <p class="notice info" id="bThaiNote"></p>
+  <p class="hint"><span id="bChars"></span><br><span id="bCost"></span></p>
+  <div class="notice" id="bWarnings" hidden></div>
+  <div class="btnrow">
+    <button class="btn" id="bCopy" type="button">คัดลอกพรอมต์</button>
+    <button class="btn ghost" id="bSend" type="button">ส่งไปที่เครื่องคำนวณ</button>
+    <button class="btn ghost" id="bDownload" type="button">ดาวน์โหลด .txt</button>
+    <button class="btn ghost" id="bClear" type="button">เริ่มใหม่</button>
+  </div>
+</section>
+
+<article class="prose" style="margin-top:72px"><div class="cols" style="max-width:860px">
+  <h2>@Image, @Video และ @Audio ทำงานอย่างไร</h2>
+  <p>Seedance 2.6 ไม่มีช่องตัวละครหรือช่องสไตล์ มีสามอาร์เรย์ — ภาพ วิดีโอ และเสียงอ้างอิง — และพรอมต์เรียกตามตำแหน่ง ภาพแรกที่ส่งคือ <code>@Image1</code> วิดีโอแรกคือ <code>@Video1</code> เสียงแรกคือ <code>@Audio1</code> นั่นคือทั้งระบบ</p>
+  <p>กฎที่สำคัญที่สุด: <b>ถ้าไม่เรียกชื่อ ก็เท่ากับยังไม่ได้ส่ง</b> อัปโหลดชีตตัวละครแล้วเขียนว่า “ผู้หญิงเดินเข้าบาร์” จะได้คนที่คล้ายแค่ช่วงแรก เขียนว่า “the woman from @Image1, same face, hair and red coat in every frame” เป็นคำสั่งคนละแบบ เรียกทุกภาพอ้างอิงครั้งหนึ่งตั้งแต่ต้น แล้วใช้แท็กในช็อต</p>
+  <table>
+    <tr><th>อ้างอิง</th><th>รุ่นหลัก</th><th>Flash</th><th>ใช้ทำอะไร</th></tr>
+    <tr><td><code>@Image1…</code></td><td><b>30</b></td><td>10</td><td>ใบหน้า เสื้อผ้า สินค้า สถานที่ เฟรมสไตล์ สตอรี่บอร์ด</td></tr>
+    <tr><td><code>@Video1…</code></td><td><b>10</b></td><td>5</td><td>การเคลื่อนกล้อง ท่าเต้น จังหวะการแสดง</td></tr>
+    <tr><td><code>@Audio1…</code></td><td><b>10</b></td><td>5</td><td>เสียงที่ต้องให้ตรง ดนตรี จังหวะ</td></tr>
+  </table>
+  <p>คำเตือนสองข้อ วิดีโอและเสียงอ้างอิงถูกคิดทั้งความยาวอินพุตและเอาต์พุต คลิปอ้างอิงที่ยาวจึงแพงแม้เอาต์พุตสั้น — ตัดให้เหลือส่วนที่ต้องใช้ และใบหน้าเป็นเรื่องนโยบาย ไม่ใช่แค่เทคนิค สื่อที่มีคนจริงอาจต้องผ่านการตรวจ และใช้หน้าคนอื่นโดยไม่ได้รับความยินยอมเป็นปัญหาที่พรอมต์แก้ไม่ได้</p>
+
+  <h2>ห้านิสัยที่ประหยัดเงิน</h2>
+  <ol>
+    <li><b>ใส่ไทม์โค้ดให้ช็อต และให้รวมกันได้</b> สี่จังหวะในคลิปห้าวินาทีจะได้ภาพเบลอ สิบสองวินาทีกับ [0-4s], [4-8s], [8-12s] ได้สามจังหวะที่อ่านรู้เรื่อง</li>
+    <li><b>เขียนเสียง</b> เสียงรวมในราคาต่อวินาทีแล้ว พรอมต์เงียบไม่ใช่การประหยัด แต่เป็นการเสี่ยง ประโยค “Sound:” หนึ่งประโยคครอบคลุมบรรยากาศ เอฟเฟกต์ที่ต้องได้ยิน และมีดนตรีหรือไม่</li>
+    <li><b>เก็บบทพูดให้สั้น และให้มีที่ว่าง</b> หนึ่งประโยคต่อช็อต ในเครื่องหมายคำพูด พร้อมภาษาและน้ำเสียง ความเงียบของอีกฝ่ายก็เป็นทางเลือก และควรเขียนว่าไม่มีบทพูด</li>
+    <li><b>ซ้อมที่ 720p แล้วจบที่ขนาดที่ต้องการ</b> 720p คือ $0.253 ต่อวินาที และ 4K คือ $1.011 API ของ 2.6 ไม่มีโหมดดราฟต์ และ 2.6 Flash ยังเรียกไม่ได้</li>
+    <li><b>บอกสิ่งที่ไม่มีในเฟรม</b> “No text, no watermark, no subtitles” เป็นประโยคที่คุ้มที่สุดในพรอมต์ส่วนใหญ่ งานสินค้ามักต้องการ “no hands” และ “no second product” ด้วย</li>
+  </ol>
+
+  <h2>ภาษาของพรอมต์ และภาษาไทย</h2>
+  <p>รายการลิปซิงก์ที่ตรวจจากสเปกของโมเดลมีภาษาไทย เขียนบทพูดเป็นภาษาไทย และระบุว่าพูดภาษาไทย เพื่อให้ปากตรงกับเสียง ส่วนการพิมพ์พรอมต์ทั้งก้อนเป็นภาษาไทย มีรายงานจากบทความบุคคลที่สามของ CoAI แต่ยังไม่ได้ยืนยันในเอกสารทางการของ BytePlus ที่เราตรวจ หน้านี้จึงส่งออกพรอมต์ภาษาอังกฤษเป็นค่าเริ่มต้น พร้อมคำอธิบายภาษาไทย เพื่อความเสถียร</p>
+
+  <h2>เทมเพลต</h2>
+  <p>เทมเพลตต้นฉบับของหน้านี้ คัดลอก เปลี่ยนรายละเอียด และคงโครงสร้างไว้ โครงสร้างคือส่วนที่ทำงานจริง คำบรรยายฉากเป็นภาษาอังกฤษ บทพูดไทยอยู่ในเทมเพลตพูดไทยด้านล่าง</p>
+
+  <h3>โฆษณาสินค้า</h3>
+  <div class="prompt-card">
+    <h3>เปิดตัวสินค้า ฉลากยังอ่านได้</h3>
+    <p class="meta">1 ภาพสินค้า · 8 วินาที · 1080p 16:9 · ประมาณ $4.98 ตามราคาลิสต์</p>
+    <details><summary>อ่านเทมเพลต</summary><pre id="t1">A dark studio with one soft key light and a seamless backdrop.
+
+The product from @Image1, unchanged in shape, colour and lettering, label legible in every frame.
+
+[0-3s] Extreme close-up on a surface detail — condensation, stitching, brushed metal. Camera: extreme close-up on detail. [3-6s] The camera pulls back and orbits a quarter turn as the backlight rises. Camera: orbit a quarter turn. [6-8s] It settles into a clean hero frame with negative space on the right for copy. Camera: static tripod.
+
+Sound: one low piano note and quiet studio air, no music swell.
+
+Photoreal commercial photography, crisp reflections, controlled highlights.
+
+No text, no watermark, no subtitles, no hands, no second product.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t1" type="button">คัดลอกเทมเพลต</button></div>
+  </div>
+
+  <h3>ละครสั้น</h3>
+  <div class="prompt-card">
+    <h3>พูดไทย ในครัวเพนต์เฮาส์</h3>
+    <p class="meta">2 ภาพตัวละคร · 12 วินาที · 720p 9:16 · ประมาณ $3.04 ตามราคาลิสต์ · บทพูดภาษาไทย</p>
+    <details><summary>อ่านเทมเพลต</summary><pre id="tThai">A penthouse kitchen at night, city lights behind floor-to-ceiling glass, a marble island between the two of them.
+
+The woman from @Image1, same face, hair and black blazer in every frame. The man from @Image2, same face and grey suit in every frame.
+
+[0-4s] Medium shot on @Image1, completely still. She slides a signed document across the stone toward @Image2. Camera: static tripod. [4-8s] @Image1 delivers her line without blinking or raising her voice. Camera: slow push in. [8-12s] Cut to @Image2 reading the page. No dialogue. The confidence leaves his face. Camera: close-up on the face.
+
+@Image1 says in Thai, calm and quiet, with accurate lip-sync: "คุณใส่ร้ายผิดคนแล้ว"
+
+Sound: paper sliding on stone, a distant city hum, no music until the last second.
+
+Photoreal, shallow depth of field, cool night light with one warm practical lamp.
+
+No text, no watermark, no subtitles, no extra people entering the frame.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="tThai" type="button">คัดลอกเทมเพลต</button></div>
+  </div>
+  <div class="prompt-card">
+    <h3>ดูถูก เปิดแฟ้ม แล้วจบด้วยอำนาจ</h3>
+    <p class="meta">2 ภาพตัวละคร + 1 ภาพพร็อพ · 15 วินาที · 720p 9:16 · ประมาณ $3.80 ตามราคาลิสต์</p>
+    <details><summary>อ่านเทมเพลต</summary><pre id="t3">A glass-walled boardroom at dusk, the city going blue behind it.
+
+The woman from @Image1, same face, hair and tailored black blazer in every frame. The man from @Image2, same face and grey suit in every frame. The leather folder from @Image3, same clasp and embossing throughout.
+
+[0-4s] @Image2 laughs and pushes @Image3 back across the table without opening it. Camera: medium wide, static. [4-9s] @Image1 doesn't react. She opens @Image3 herself and turns the first page toward him. Camera: slow push in. [9-12s] His laugh dies as he reads. No dialogue from him. Camera: close-up on the face. [12-15s] She stands, takes @Image3, and walks past camera while he stays seated. Camera: tracking alongside.
+
+@Image1 says in English, quiet and level, with accurate lip-sync: "Read the second page."
+
+Sound: a folder on polished wood, air conditioning, one low string note at twelve seconds.
+
+Photoreal, shallow depth of field, cool dusk light with warm practicals.
+
+No text, no watermark, no subtitles, no extra people entering the frame.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t3" type="button">คัดลอกเทมเพลต</button></div>
+  </div>
+
+  <h3>UGC และทอล์กกิงเฮด</h3>
+  <div class="prompt-card">
+    <h3>รีวิวถือมือถือ พูดไทย</h3>
+    <p class="meta">1 ภาพตัวละคร · 10 วินาที · 720p 9:16 · ประมาณ $2.53 ตามราคาลิสต์ · บทพูดภาษาไทย</p>
+    <details><summary>อ่านเทมเพลต</summary><pre id="t7th">A bright small kitchen, morning, filmed on a phone at arm's length.
+
+The woman from @Image1, same face and hair throughout, no beauty filter, real skin texture.
+
+[0-3s] She leans into frame and holds the product up beside her face. Camera: handheld, slight drift. [3-8s] She talks straight to the lens, turning the product once to catch the light. Camera: handheld, slight drift. [8-10s] A small shrug and a grin, like she's not overselling it. Camera: handheld, slight drift.
+
+@Image1 says in Thai, upbeat and natural, with accurate lip-sync: "สามอาทิตย์แล้ว นี่คือเช้าของฉันจริง ๆ"
+
+Sound: her voice close to the phone mic, a fridge hum, a lid clicking.
+
+Natural window light, phone camera look, deliberately unpolished.
+
+No captions, no text, no watermark, no studio lighting.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t7th" type="button">คัดลอกเทมเพลต</button></div>
+  </div>
+  <div class="prompt-card">
+    <h3>สคริปต์เดียว สิบเอ็ดตลาด</h3>
+    <p class="meta">1 ภาพตัวละคร · 8 วินาทีต่อภาษา · 720p 9:16 · ประมาณ $2.02 ต่อภาษา</p>
+    <details><summary>อ่านเทมเพลต</summary><pre id="t8">A plain warm-grey studio backdrop, soft frontal light, nothing to distract from the speaker.
+
+The presenter from @Image1, same face, hair and outfit in every frame.
+
+[0-8s] Locked-off medium close-up. She delivers the line to camera with one natural hand gesture in the middle, then holds a small smile for the last second so the edit has somewhere to cut. Camera: static tripod.
+
+@Image1 says in Thai, clear and friendly, with accurate lip-sync: "ตัวนี้ทำให้รูทีนตอนเช้าเหลือห้านาที"
+
+Sound: clean voice, quiet room tone, no music — music goes on in the edit.
+
+Photoreal, even skin tones, no colour cast.
+
+No text, no watermark, no subtitles.</pre></details>
+    <div class="btnrow"><button class="btn small ghost" data-copy="t8" type="button">คัดลอกเทมเพลต</button></div>
+  </div>
+  <p>นี่คือเหตุผลเชิงธุรกิจของ 2.6: ลิปซิงก์ 11 ภาษา รวมภาษาไทย หมายถึงสคริปต์ที่อนุมัติแล้วกับภาพพรีเซนเตอร์หนึ่งภาพ กลายเป็นหลายเวอร์ชันตลาดได้ โดยคงฉาก เฟรม และชุดให้เหมือนกัน</p>
+
+  <h2>คำถาม</h2>
+  <div class="faq">
+    <details><summary>ตัวสร้างฟรีจริงไหม?</summary><p>จริง และไม่ใช่ช่วงทดลองของอย่างอื่น ทำงานในเบราว์เซอร์ ไม่มีบัญชี และพรอมต์ที่สร้างไม่ถูกส่งไปไหน ใช้ที่นี่ แล้วนำพรอมต์ไปรันที่ที่มีเครดิต</p></details>
+    <details><summary>ไทม์โค้ดใช้ได้จริง หรือเป็นความเชื่อ?</summary><p>เป็นคำใบ้ที่แรง ไม่ใช่รายการตัดต่อ โมเดลมักเข้าใกล้ [0-4s] และ [4-8s] ซึ่งดีกว่าย่อหน้าที่ไม่มีจังหวะ สิ่งที่ไทม์โค้ดทำได้แน่นอนคือบังคับให้เห็นเมื่อขอหกจังหวะในห้าวินาที</p></details>
+    <details><summary>ควรใช้ภาพอ้างอิงกี่ภาพ?</summary><p>น้อยกว่าห้าสิบ สองตัวละคร พร็อพหนึ่งชิ้น และสถานที่หนึ่งแห่งครอบคลุมละครส่วนใหญ่ ภาพสินค้าหนึ่งภาพครอบคลุมโฆษณาส่วนใหญ่ ภาพที่ขัดกัน — สองรูปของตัวละคร “คนเดียวกัน” คนละแสงคนละทรงผม — เป็นสาเหตุที่ตัวละครเพี้ยนบ่อย</p></details>
+    <details><summary>ภาษาไหนลิปซิงก์ได้?</summary><p>จีน อังกฤษ สเปน อินโดนีเซีย มลายู ไทย อาหรับ โปรตุเกส เวียดนาม ญี่ปุ่น และเกาหลี เขียนบทในภาษาเป้าหมายเอง แทนการขอให้แปลในพรอมต์</p></details>
+    <details><summary>ใส่พรอมต์เป็นภาษาไทยทั้งก้อนได้ไหม?</summary><p>ยังไม่ยืนยัน บทความบุคคลที่สามของ CoAI รายงานว่ารับพรอมต์ภาษาไทยได้ แต่เอกสารทางการของ BytePlus ที่เราตรวจยังไม่ได้ระบุเรื่องนี้ชัด หน้านี้จึงแนะนำพรอมต์ภาษาอังกฤษสำหรับฉาก กล้อง และข้อห้าม และเก็บบทพูดเป็นภาษาไทยเมื่อต้องการให้พูดไทย</p></details>
+  </div>
+</div></article>
+</div>
+
+<footer><div class="wrap" style="padding-bottom:0">
+  <nav>
+    <a href="../">หน้าแรก</a>
+    <a href="./">ตัวสร้างพรอมต์และเทมเพลต</a>
+    <a href="../pricing/">ราคา</a>
+    <a href="../../privacy/">Privacy</a>
+    <a href="../../terms/">Terms</a>
+    <a href="../../support/">Support</a>
+    <span class="lang-switch" role="navigation" aria-label="ภาษา"><a href="/seedance-2-6-prompts/" hreflang="en" lang="en">EN</a><span aria-hidden="true">|</span><a href="/th/seedance-2-6-prompts/" hreflang="th" lang="th" aria-current="page">ไทย</a></span>
+  </nav>
+  <p>ฝ่ายสนับสนุนลูกค้า: <a href="mailto:zqx0310liubo@gmail.com">zqx0310liubo@gmail.com</a></p>
+  <p>เครื่องมืออิสระ ไม่ได้สังกัด ได้รับการรับรอง หรือเชื่อมโยงกับ ByteDance, Volcano Engine, BytePlus, Dreamina หรือ CapCut Seedance เป็นโมเดลและเครื่องหมายการค้าของ ByteDance พรอมต์ที่สร้างที่นี่อยู่ในเบราว์เซอร์ของคุณ</p>
+</div></footer>
+<script src="../../config.js"></script>
+<script src="../../pricing.js"></script>
+<script src="../../shared.js"></script>
+<script src="../../analytics.js"></script>
+<script src="../../prompts.js"></script>
+<script src="../../ui.js"></script>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
