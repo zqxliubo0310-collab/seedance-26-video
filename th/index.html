@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seedance 2.6 สร้างวิดีโอ AI 4K พร้อมเสียง | ภาพแรกฟรี</title>
+<meta name="description" content="เครื่องมืออิสระสำหรับ Seedance 2.6: ตัวสร้างพรอมต์ฟรี เครื่องคำนวณต้นทุนต่อคลิปเป็นดอลลาร์สหรัฐ และภาพแรกฟรีโดยไม่ต้องมีบัญชี ไม่ใช่เว็บทางการของ ByteDance">
+<link rel="canonical" href="https://seedance-26-video-gpdc.vercel.app/th/">
+<link rel="alternate" hreflang="en" href="https://seedance-26-video-gpdc.vercel.app/">
+<link rel="alternate" hreflang="th" href="https://seedance-26-video-gpdc.vercel.app/th/">
+<link rel="alternate" hreflang="x-default" href="https://seedance-26-video-gpdc.vercel.app/">
+<meta property="og:url" content="https://seedance-26-video-gpdc.vercel.app/th/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="Seedance 2.6 สร้างวิดีโอ AI 4K พร้อมเสียง | ภาพแรกฟรี">
+<meta property="og:description" content="ตัวสร้างพรอมต์ฟรี เครื่องคำนวณต้นทุนต่อคลิปเป็น USD และภาพแรกฟรี เครื่องมืออิสระ ไม่ใช่เว็บทางการของ ByteDance">
+<meta property="og:image" content="https://seedance-26-video-gpdc.vercel.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Seedance 2.6 เครื่องมืออิสระ","inLanguage":"th","applicationCategory":"MultimediaApplication","operatingSystem":"Any browser","description":"เครื่องมืออิสระสำหรับ Seedance 2.6: ตัวสร้างพรอมต์ฟรี เครื่องคำนวณต้นทุนต่อคลิปเป็นดอลลาร์สหรัฐ และภาพแรกฟรีโดยไม่ต้องมีบัญชี"}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="top">
+  <a class="logo" href="./">seedance<em>2.6</em></a>
+  <a href="#generator">สร้าง</a>
+  <a href="#examples">ตัวอย่าง</a>
+  <a href="#workbench">คำนวณราคา</a>
+  <a href="pricing/">ราคา</a>
+  <a href="seedance-2-6-prompts/">พรอมต์</a>
+  <span class="lang-switch" role="navigation" aria-label="ภาษา"><a href="/" hreflang="en" lang="en">EN</a><span aria-hidden="true">|</span><a href="/th/" hreflang="th" lang="th" aria-current="page">ไทย</a></span>
+  <a class="navcta" href="#generator">สร้าง</a>
+</nav>
+
+<header class="hero gen-hero" id="generator">
+  <div class="gen-head">
+    <h1>Seedance 2.6 <span class="grey">สร้างวิดีโอ AI</span></h1>
+    <p class="gen-sub">ภาพแรกฟรี · ตัวสร้างพรอมต์ฟรี · คำนวณต้นทุนต่อคลิปเป็น USD</p>
+  </div>
+
+  <div class="generator" id="generatorCard">
+    <div class="gen-controls">
+      <div class="gen-topline">
+        <div class="gen-models" id="heroModelSeg" role="group" aria-label="โหมด">
+          <button type="button" data-v="image" aria-pressed="false"><b>ภาพ</b></button>
+          <button type="button" data-v="flagship" aria-pressed="true"><b>วิดีโอ</b></button>
+        </div>
+      </div>
+
+      <textarea id="heroPrompt" aria-label="พรอมต์" placeholder="บรรยายช็อต — ทั้งภาพและเสียง เรียกภาพอ้างอิงเป็น @Image1, @Image2…"></textarea>
+
+      <div class="gen-refs" id="heroRefsRow">
+        <label class="uploadbtn" id="heroDrop">+ ภาพอ้างอิง<input id="heroImgFile" type="file" accept="image/*" multiple></label>
+        <div class="refs gen-ref-list" id="heroRefs"></div>
+        <span class="hint" id="heroRefHint"></span>
+      </div>
+
+      <div class="gen-settings">
+        <div>
+          <label class="f gen-label">ความละเอียด</label>
+          <div class="seg" id="heroResSeg"><button type="button" data-v="480p" aria-pressed="false" hidden>480p</button><button type="button" data-v="720p" aria-pressed="true">720p</button><button type="button" data-v="1080p" aria-pressed="false">1080p</button><button type="button" data-v="4k" aria-pressed="false">4K</button><button type="button" data-v="1K" aria-pressed="false" hidden>1K</button><button type="button" data-v="1.5K" aria-pressed="false" hidden>1.5K</button><button type="button" data-v="2K" aria-pressed="false" hidden>2K</button></div>
+        </div>
+        <div>
+          <label class="f gen-label" for="heroRatio">สัดส่วน</label>
+          <select id="heroRatio"><option>21:9</option><option selected>16:9</option><option>4:3</option><option>1:1</option><option>3:4</option><option>9:16</option></select>
+        </div>
+        <div class="gen-duration" id="heroDurationRow">
+          <label class="f gen-label" for="heroDuration">ความยาว — <span id="heroDurationOut">5 วินาที</span></label>
+          <input id="heroDuration" type="range" min="4" max="30" step="1" value="5">
+        </div>
+      </div>
+      <p class="hint gen-limit" id="heroLimitHint"></p>
+
+      <div class="gen-buy">
+        <span class="gen-price" id="genPrice">325 เครดิต</span>
+        <span class="gen-account" id="genAccount"></span>
+        <button class="btn gen-go" id="heroGenerate" type="button">สร้าง</button>
+      </div>
+      <p class="hint gen-note" id="genNote"></p>
+    </div>
+
+    <div class="gen-stage" id="genStage" aria-live="polite">
+      <figure class="gen-example">
+        <img src="../assets/example-character.jpg" alt="ตัวอย่างภาพตัวละคร: ผู้หญิงในชุดแดงเข้มในซอยนีออนหลังฝนตกตอนกลางคืน" width="800" height="1000">
+        <figcaption>ตัวอย่าง — ผลลัพธ์ของคุณจะมาที่นี่</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div id="genHistory"></div>
+</header>
+
+
+<section class="block" id="examples">
+  <div class="head-row">
+    <h2 class="big">สี่พรอมต์<br><span class="grey">คัดลอกไปใช้ได้</span></h2>
+    <p class="lede">แต่ละอันใช้จุดที่ 2.6 ทำได้ดี คัดลอก เปลี่ยนรายละเอียด และคงโครงสร้างไว้ พรอมต์ด้านล่างเป็นภาษาอังกฤษเพื่อความเสถียรของโมเดล</p>
+  </div>
+  <div class="films">
+    <div class="filmcard">
+      <div class="film" style="background-image:url(../assets/hero-perfume-poster.jpg)"><video data-src="../assets/hero-perfume.mp4" poster="../assets/hero-perfume-poster.jpg" muted loop playsinline preload="none"></video></div>
+      <h3>สินค้าที่ไม่เพี้ยนรูป</h3>
+      <p class="meta">1 ภาพอ้างอิง · 8 วินาที · 1080p · ประมาณ $4.98 · ภาพประกอบ ไม่ใช่ผลจาก 2.6</p>
+      <div class="btnrow"><button class="btn small" data-use-prompt="ex1" type="button">ใช้พรอมต์นี้</button><button class="btn small ghost" data-copy="ex1" type="button">คัดลอก</button></div>
+      <details><summary>อ่านพรอมต์</summary><pre id="ex1">The perfume bottle from @Image1 sits on wet black slate, label facing camera, unchanged in shape, colour and lettering throughout. [0-3s] Extreme close-up, a single drop of water runs down the glass and over the label without distorting it. [3-6s] The camera pulls back and orbits a quarter turn as backlight comes up through drifting mist. [6-8s] It settles into a clean hero frame with negative space on the right for text. Sound: one low piano note, water dripping in a quiet studio, no music swell. No text, no watermark, no extra bottles, no hands.</pre></details>
+    </div>
+    <div class="filmcard">
+      <div class="film" style="background-image:url(../assets/drama-poster.jpg)"><video data-src="../assets/drama.mp4" poster="../assets/drama-poster.jpg" muted loop playsinline preload="none"></video></div>
+      <h3>ละครสั้น เทคเดียว</h3>
+      <p class="meta">2 ตัวละคร · 12 วินาที · 720p 9:16 · ประมาณ $3.04 · ภาพประกอบ ไม่ใช่ผลจาก 2.6</p>
+      <div class="btnrow"><button class="btn small" data-use-prompt="ex2" type="button">ใช้พรอมต์นี้</button><button class="btn small ghost" data-copy="ex2" type="button">คัดลอก</button></div>
+      <details><summary>อ่านพรอมต์</summary><pre id="ex2">The woman from @Image1 and the man from @Image2 stand either side of a marble kitchen island in a penthouse at night, city lights behind the glass. Both keep the faces, hair and outfits from their reference images in every frame. [0-4s] Medium shot on her, still, she slides a signed document across the stone toward him. [4-8s] Slow push in as she says in Thai, calm and quiet: "คุณใส่ร้ายผิดคนแล้ว" [8-12s] Cut to his reaction, no dialogue, the confidence leaves his face as he reads the page. Sound: paper on stone, a distant city hum, no music until the last second. No subtitles, no text on screen.</pre></details>
+    </div>
+    <div class="filmcard">
+      <div class="film" style="background-image:url(../assets/dancer-poster.jpg)"><video data-src="../assets/dancer.mp4" poster="../assets/dancer-poster.jpg" muted loop playsinline preload="none"></video></div>
+      <h3>เคลื่อนไหวเร็ว ฝน นีออน</h3>
+      <p class="meta">ไม่มีภาพอ้างอิง · 10 วินาที · 720p · ประมาณ $2.53 · ภาพประกอบ ไม่ใช่ผลจาก 2.6</p>
+      <div class="btnrow"><button class="btn small" data-use-prompt="ex3" type="button">ใช้พรอมต์นี้</button><button class="btn small ghost" data-copy="ex3" type="button">คัดลอก</button></div>
+      <details><summary>อ่านพรอมต์</summary><pre id="ex3">A single unbroken shot, no cuts. A dancer in a flowing red dress spins through a rain-soaked neon alley at night, magenta and cyan reflections smearing across the wet pavement. [0-4s] She travels toward camera in a fast turn, skirt and hair following the motion with real weight. [4-7s] The camera orbits her as she drops low, rain catching the neon. [7-10s] She rises into a final pose facing the lens, breathing hard. Sound: rain on awnings, heels on wet stone, a distant synth line. No slow motion, no text, no extra limbs, the dress stays one dress.</pre></details>
+    </div>
+    <div class="filmcard">
+      <div class="film" style="background-image:url(../assets/latte-poster.jpg)"><video data-src="../assets/latte.mp4" poster="../assets/latte-poster.jpg" muted loop playsinline preload="none"></video></div>
+      <h3>เทคยาวที่เงียบ</h3>
+      <p class="meta">ไม่มีภาพอ้างอิง · 8 วินาที · 1080p · ประมาณ $4.98 · ภาพประกอบ ไม่ใช่ผลจาก 2.6</p>
+      <div class="btnrow"><button class="btn small" data-use-prompt="ex4" type="button">ใช้พรอมต์นี้</button><button class="btn small ghost" data-copy="ex4" type="button">คัดลอก</button></div>
+      <details><summary>อ่านพรอมต์</summary><pre id="ex4">A barista pours steamed milk into a ceramic cup in one continuous rosetta, shot from just above the counter. Morning light through a shopfront window, steam catching the sun. [0-5s] The pour never breaks — the pattern blooms leaf by leaf as the jug tilts. [5-8s] She lifts the jug away, wipes the rim, and sets the cup down toward camera. Sound: the hiss of the steam wand fading out, milk hitting espresso, a cup set down on wood, low café chatter behind it. No cuts, no text, hands stay anatomically correct.</pre></details>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="workbench">
+  <div class="head-row">
+    <h2 class="big">ราคาของเรา<br><span class="grey">เทียบกับที่อื่น</span></h2>
+    <p class="lede">เครื่องคำนวณนี้ตามช็อตที่ตั้งด้านบน เปลี่ยนที่นี่แล้วตัวสร้างก็เปลี่ยนตาม ดูราคาผู้ให้บริการและของเราคู่กันได้โดยไม่ต้องมีบัญชี ตัวเลขเป็นดอลลาร์สหรัฐ</p>
+  </div>
+  <div class="panel">
+    <div class="work-grid">
+      <div>
+        <label class="f" for="prompt">พรอมต์ของคุณ</label>
+        <textarea id="prompt" placeholder="บรรยายทั้งภาพและเสียง ตัวสร้างพรอมต์เขียนได้ดีกว่ากล่องว่าง"></textarea>
+        <label class="f">ภาพอ้างอิง</label>
+        <label class="drop" id="drop">เพิ่มภาพ — ตัวละคร สินค้า หรือสถานที่<input id="imgFile" type="file" accept="image/*" multiple></label>
+        <div class="refs" id="refs"></div>
+        <p class="hint" id="refHint"></p>
+        <div class="row">
+          <div><label class="f">ความละเอียด</label>
+            <div class="seg" id="resSeg"><button type="button" data-v="480p" aria-pressed="false" hidden>480p</button><button type="button" data-v="720p" aria-pressed="true">720p</button><button type="button" data-v="1080p" aria-pressed="false">1080p</button><button type="button" data-v="4k" aria-pressed="false">4K</button></div></div>
+          <div><label class="f">สัดส่วนภาพ</label>
+            <div class="seg" id="ratioSeg"><button type="button" data-v="21:9" aria-pressed="false">21:9</button><button type="button" data-v="16:9" aria-pressed="true">16:9</button><button type="button" data-v="4:3" aria-pressed="false">4:3</button><button type="button" data-v="1:1" aria-pressed="false">1:1</button><button type="button" data-v="3:4" aria-pressed="false">3:4</button><button type="button" data-v="9:16" aria-pressed="false">9:16</button></div></div>
+        </div>
+        <label class="f" for="duration">ความยาว — <span id="durationOut">5 วินาที</span></label>
+        <input id="duration" type="range" min="4" max="30" step="1" value="5">
+        <p class="hint" id="limitHint"></p>
+        <label class="check"><input type="checkbox" id="audio" checked><span>เสียงในตัว ไม่คิดเพิ่ม — เปิดไว้</span></label>
+        <div class="notice" id="refWarn" hidden></div>
+      </div>
+      <div class="pricebox" aria-live="polite">
+        <div class="cap">คลิปนี้</div>
+        <div class="amount" id="costHeadline">$1.27 <small>ตามราคา BytePlus</small></div>
+        <p class="hint" id="costAttempts"></p>
+        <div class="ourprice" id="ourPrice"></div>
+        <div class="out" id="costSize">1280×720 · 24fps · 16:9</div>
+        <details class="fold" style="border:0;margin-top:8px;padding-top:8px">
+          <summary>เทียบผู้ให้บริการทั้งหมด</summary>
+          <table><tr><th>ที่ไหน</th><th>คลิปนี้</th></tr><tbody id="costRows"></tbody></table>
+          <p class="hint">วิดีโออ้างอิงไม่ได้เสนอราคา เพราะผู้ให้บริการคิดทั้งอินพุตและเอาต์พุต ตัวเลขก้อนเดียวจะไม่ตรง</p>
+        </details>
+      </div>
+    </div>
+    <label class="f" style="margin-top:36px">พร้อมวาง</label>
+    <pre id="outPrompt"></pre>
+    <div class="btnrow">
+      <button class="btn" id="copyPrompt" type="button">คัดลอกพรอมต์</button>
+      <a class="btn ghost" href="#generator">ไปสร้างด้านบน ↑</a>
+      <a class="btn ghost" href="seedance-2-6-prompts/">สร้างพรอมต์ — ฟรี</a>
+    </div>
+    <details class="fold">
+      <summary>นักพัฒนา? คำขอ API ของช็อตนี้</summary>
+      <p class="hint">รูปแบบที่ APIMart เอกสารไว้สำหรับ <code>seedance-2-6</code> ตรวจเมื่อ 21 ธ.ค. 2026 แท็กอ้างอิงของเขาเป็นภาษาจีน และภาพต้องเป็น URL สาธารณะ — ทั้งสองอย่างถูกจัดในตัวอย่างนี้แล้ว</p>
+      <pre id="outJson"></pre>
+      <button class="btn small ghost" id="copyJson" type="button">คัดลอกคำขอ API</button>
+    </details>
+  </div>
+</section>
+
+<section class="block">
+  <h2 class="big">ภาพก่อน<br><span class="grey">แล้วค่อยคลิป</span></h2>
+  <p class="lede"></p>
+  <div class="cards">
+    <div class="mini"><span class="n">01</span><h3>สร้างภาพฟรี</h3><p>ภาพแรกฟรี ไม่ต้องมีบัญชีหรือบัตร ตัวละครจะดูถูกหรือไม่ รู้ได้โดยไม่เสียเงิน</p></div>
+    <div class="mini"><span class="n">02</span><h3>สร้างคลิป</h3><p>ใช้ภาพนั้นเป็น @Image1 เลือกความละเอียดและความยาว แล้วดูเครดิตที่แน่นอนก่อนถูกคิด</p></div>
+    <div class="mini"><span class="n">03</span><h3>หรือนำไปใช้ที่อื่น</h3><p><a href="seedance-2-6-prompts/">ตัวสร้างพรอมต์</a> และเครื่องคำนวณราคายังใช้ฟรี พร้อมคำขอ API ที่เขียนไว้ให้</p></div>
+  </div>
+</section>
+
+<section class="block" id="pricing">
+  <div class="head-row">
+    <h2 class="big">หรือไปสร้าง<br><span class="grey">ที่อื่น</span></h2>
+    <p class="lede">เราไม่ได้ส่วนแบ่งจากที่ใดเลย หน้านี้ไม่มีลิงก์พันธมิตร</p>
+  </div>
+  <div class="cards four">
+    <div class="mini"><span class="n">ง่ายที่สุด</span><h3>Dreamina / CapCut</h3><p>แอปของ ByteDance เอง มี Flash อยู่แล้ว ไม่ต้องเขียนโค้ด</p></div>
+    <div class="mini"><span class="n">API</span><div class="big-num">$0.253<small style="font-size:15px;color:var(--faint)">/วินาที</small></div><h3>APIMart</h3><p>Alipay หรือ WeChat คืนเงินเมื่องานล้มเหลว ไม่มี 2.6 Flash ตามข่าวลือ เติม $10 ขึ้นไป — ถ้าน้อยกว่านั้นได้เครดิตเพียง 80%</p></div>
+    <div class="mini"><span class="n">API ทางการ</span><div class="big-num">$0.253<small style="font-size:15px;color:var(--faint)">/วินาที</small></div><h3>BytePlus ModelArk</h3><p>ถูกกว่าเล็กน้อยต่อวินาที แต่การเปิดใช้ต้องมียอดเกิน $30</p></div>
+    <div class="mini"><span class="n">เปิดแล้ว</span><div class="big-num">$0.488<small style="font-size:15px;color:var(--faint)">/วินาที</small></div><h3>fal</h3><p>โมเดลเดียวกันในราคาประมาณสองเท่า Runware, Replicate และ Runway อยู่ใกล้ราคาลิสต์</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <h2 class="big">คำถาม</h2>
+  <p class="lede"></p>
+  <div class="faq">
+    <details open><summary>สร้างวิดีโอที่นี่ได้ไหม?</summary><p id="faqCanGenerate">ภาพแรกฟรีที่ด้านบนของหน้านี้ โดยไม่ต้องมีบัญชี วิดีโอใช้เครดิต ระบบชำระเงินจะเปิดในไม่ช้า ระหว่างนี้แพ็กจะรับอีเมลแทนการเก็บเงิน</p></details>
+    <details><summary>ภาพอ้างอิง @Image ทำงานอย่างไร?</summary><p>ภาพแรกที่ส่งคือ <code>@Image1</code> ภาพที่สองคือ <code>@Image2</code> สูงสุด 30 ภาพ นับแยกตามประเภท ความผิดที่ทำให้ครั้งแรกพังคืออัปโหลดตัวละครแล้วไม่เรียกชื่อในพรอมต์</p></details>
+    <details><summary>เสียงคิดเพิ่มไหม?</summary><p>ไม่ ผู้ให้บริการคิดตามวินาทีและความละเอียดอยู่แล้ว ปิดเสียงไม่ได้ประหยัด เขียนเสียงลงในพรอมต์</p></details>
+    <details><summary>Seedance 2.6 พูดไทยได้ไหม?</summary><p>รายการภาษาลิปซิงก์ที่ตรวจแล้วมีภาษาไทย รวม 11 ภาษา เขียนบทพูดเป็นภาษาไทยในพรอมต์ และระบุว่าพูดภาษาไทย ส่วนการใส่พรอมต์ทั้งก้อนเป็นภาษาไทยมีรายงานจากบทความบุคคลที่สาม (CoAI) แต่ยังไม่ได้ยืนยันในเอกสารทางการของ BytePlus ตัวสร้างพรอมต์ที่นี่จึงส่งออกพรอมต์ภาษาอังกฤษเป็นค่าเริ่มต้น พร้อมคำอธิบายภาษาไทย</p></details>
+    <details><summary>มีทดลองฟรีไหม?</summary><p>ภาพมี วิดีโอไม่มี ภาพแรกฟรีโดยไม่ต้องมีบัญชี เพราะภาพต้นทุนประมาณ 1.4 เซนต์ และตัวละครจะดูถูกหรือไม่คือสิ่งที่ควรรู้ก่อน สี่วินาทีของวิดีโอรุ่นหลักประมาณหนึ่งดอลลาร์ คลิปฟรีต่อบัญชีจะถูกฟาร์มภายในวันเดียว <a href="pricing/">หน้าราคา</a> มีแพ็กและอัตราทั้งหมด</p></details>
+    <details><summary>สร้างที่นี่ราคาเท่าไร?</summary><p>แพ็กเครดิตเริ่ม $5 ไม่มีรายเดือน เครดิตไม่หมดอายุ วิดีโอที่นี่เป็น Seedance 2.6 เท่านั้น — 65 เครดิตต่อวินาทีที่ 720p, 165 ที่ 1080p, 270 ที่ 4K คลิปรุ่นหลัก 5 วินาทีคือ 325 เครดิต — $3.25 จากแพ็กเล็กสุด ภาพหลังภาพฟรีคิด 5 เครดิต งานที่ล้มเหลวคืนเครดิตอัตโนมัติ คลิปที่สำเร็จแต่ไม่ถูกใจยังถูกคิด เพราะผู้ให้บริการคิดเงินเราแล้ว <a href="pricing/">หน้าราคา</a> ไม่ซ่อนตัวเลขไว้หลังการสมัคร</p></details>
+    <details><summary>ภาพของฉันไปไหน?</summary><p>ภาพอ้างอิงอยู่ในเบราว์เซอร์ระหว่างตั้งราคาและเขียนพรอมต์ ถ้าสร้างวิดีโอด้วยภาพนั้น จะอัปโหลดตอนนั้นเพื่อให้ผู้ให้บริการดึงไปได้ รายละเอียดอยู่ในหน้า <a href="../privacy/">Privacy</a> ฉบับภาษาอังกฤษ</p></details>
+  </div>
+</section>
+
+<div class="final">
+  <h2>เริ่มจาก<br><span class="grey">ภาพฟรี</span></h2>
+  <p>ดูตัวละครก่อนจ่ายค่าวิดีโอแม้แต่วินาทีเดียว</p>
+  <a class="btn" href="#generator">เปิดตัวสร้าง</a>
+</div>
+
+<section class="prose"><div class="cols">
+  <h2>Seedance 2.6 คืออะไร</h2>
+  <p>ByteDance ประกาศ Seedance 2.6 เมื่อ 16 ธันวาคม 2026 และ API รุ่นหลักเปิดวันที่ 18–19 ธันวาคม ผ่าน BytePlus ModelArk และพาร์ทเนอร์ เว็บนี้เป็นเครื่องมืออิสระ ไม่ได้เป็นตัวแทนของ ByteDance สร้างคลิป 4 ถึง 30 วินาทีที่ 24fps ใน 720p, 1080p หรือ 4K พร้อมเสียงซิงก์ในตัว</p>
+  <p>จุดที่ต่างคือภาพอ้างอิงได้สูงสุด 50 รายการในคำขอเดียว — ภาพ 30 วิดีโอ 10 เสียง 10 — เรียกในพรอมต์เป็น <code>@Image1</code>, <code>@Video1</code>, <code>@Audio1</code> และเสียงไม่ได้ต่อทีหลัง บทพูดลิปซิงก์ได้ 11 ภาษา รวมภาษาไทย จีน อังกฤษ สเปน อินโดนีเซีย มลายู อาหรับ โปรตุเกส เวียดนาม ญี่ปุ่น และเกาหลี</p>
+  <h2>ต้นทุนที่คนไม่ค่อยบอก: จำนวนเทค</h2>
+  <p>ฉาก 12 วินาทีที่ 720p ประมาณ $3.04 ตามราคา BytePlus แต่เทคแรกตัวละครอาจเพี้ยน เทคสองบทพูดอาจเร็วเกิน เทคสามถึงใช้ได้ สามเทคคือตัวเลขจริง จึงควรซ้อมพรอมต์ฟรีก่อน ใช้ <a href="seedance-2-6-prompts/">ตัวสร้างพรอมต์ภาษาไทย</a> และเครื่องคำนวณด้านบนเพื่อดูต้นทุนต่อคลิปเป็น USD</p>
+</div></section>
+</div>
+
+<div id="modalRoot"></div>
+<footer><div class="wrap">
+  <nav>
+    <a href="./">คำนวณราคาคลิป</a><a href="seedance-2-6-prompts/">ตัวสร้างพรอมต์</a>
+    <a href="pricing/">ราคา</a>
+    <a href="../privacy/">Privacy</a><a href="../terms/">Terms</a><a href="../support/">Support</a>
+    <span class="lang-switch" role="navigation" aria-label="ภาษา"><a href="/" hreflang="en" lang="en">EN</a><span aria-hidden="true">|</span><a href="/th/" hreflang="th" lang="th" aria-current="page">ไทย</a></span>
+  </nav>
+  <p>ฝ่ายสนับสนุนลูกค้า: <a href="mailto:zqx0310liubo@gmail.com">zqx0310liubo@gmail.com</a></p>
+  <p>เครื่องมืออิสระ ไม่ได้สังกัด ได้รับการรับรอง หรือเชื่อมโยงกับ ByteDance, Volcano Engine, BytePlus, Dreamina หรือ CapCut Seedance เป็นโมเดลและเครื่องหมายการค้าของ ByteDance ภาพเคลื่อนไหวบนเว็บนี้ใช้ประกอบพรอมต์ ไม่ใช่ผลจาก Seedance สเปกและราคาตรวจเมื่อ 21 ธันวาคม 2026</p>
+</div></footer>
+<script src="../config.js"></script><script src="../pricing.js"></script><script src="../shared.js"></script>
+<script src="../analytics.js"></script><script src="../app.js"></script><script src="../studio.js"></script><script src="../ui.js"></script>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

@@ -22,6 +22,7 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var L = window.L || function (en) { return en; };
   var P = window.PRICING;
   var state = { model: "flagship", resolution: "720p", duration: 5 };
   var chosenPack = "";
@@ -57,19 +58,21 @@
     state.duration = Math.min(Math.max(state.duration, limits[0]), limits[1]);
     slider.value = state.duration;
     press("pRes", state.resolution);
-    $("pDurationOut").textContent = state.duration + " seconds";
+    $("pDurationOut").textContent = state.duration + L(" seconds", " วินาที");
     $("pLimit").textContent = limits[1] < P.duration.max
-      ? "We sell this up to " + limits[1] + "s. The model goes to 30s — one chargeback on a clip that expensive hurts more than the sale helps, so split the scene or drop to 720p."
-      : "The full 4–30 seconds, native audio included.";
+      ? L("We sell this up to " + limits[1] + "s. The model goes to 30s — one chargeback on a clip that expensive hurts more than the sale helps, so split the scene or drop to 720p.",
+        "ที่นี่ขายได้สูงสุด " + limits[1] + " วินาที โมเดลทำได้ถึง 30 วินาที — คลิปแพงขนาดนั้นถ้าถูก chargeback จะเสียมากกว่าที่ได้ จึงควรตัดฉากหรือลดเป็น 720p")
+      : L("The full 4–30 seconds, native audio included.", "ครบ 4–30 วินาที รวมเสียงในตัว");
     var credits = P.quote(state.model, state.resolution, state.duration);
-    $("pCredits").innerHTML = credits.toLocaleString("en-US") + " <small>credits</small>";
-    $("pDollars").textContent = money(P.usdEquivalent(credits, "starter")) + " on the $5 pack, " +
-      money(P.usdEquivalent(credits, "studio")) + " on the $39 pack. Three takes is " +
-      (credits * 3).toLocaleString("en-US") + " credits, and three takes is usually the honest budget.";
+    $("pCredits").innerHTML = credits.toLocaleString("en-US") + L(" <small>credits</small>", " <small>เครดิต</small>");
+    $("pDollars").textContent = money(P.usdEquivalent(credits, "starter")) + L(" on the $5 pack, ", " จากแพ็ก $5, ") +
+      money(P.usdEquivalent(credits, "studio")) + L(" on the $39 pack. Three takes is ", " จากแพ็ก $39 สามเทคคือ ") +
+      (credits * 3).toLocaleString("en-US") + L(" credits, and three takes is usually the honest budget.",
+        " เครดิต และสามเทคคือบที่ตรงไปตรงมา");
     $("pPacks").innerHTML = P.packs.map(function (pack) {
       var n = Math.floor(pack.credits / credits);
-      return "<b>$" + pack.usd + "</b> " + (n ? "covers " + n + (n === 1 ? " clip like this" : " clips like this")
-        : "doesn't cover one — this clip needs a bigger pack");
+      return "<b>$" + pack.usd + "</b> " + (n ? L("covers ", "ครอบคลุม ") + n + (n === 1 ? L(" clip like this", " คลิปแบบนี้") : L(" clips like this", " คลิปแบบนี้"))
+        : L("doesn't cover one — this clip needs a bigger pack", "ไม่พอสำหรับหนึ่งคลิป — คลิปนี้ต้องใช้แพ็กที่ใหญ่กว่า"));
     }).join("<br>");
   }
   render();
@@ -81,7 +84,7 @@
     var pack = P.packs.filter(function (x) { return x.id === id; })[0];
     var url = String(links[id] || "");
     if (/^https:\/\//.test(url)) {
-      btn.textContent = "Buy " + pack.credits.toLocaleString("en-US") + " credits — $" + pack.usd;
+      btn.textContent = L("Buy ", "ซื้อ ") + pack.credits.toLocaleString("en-US") + L(" credits — $", " เครดิต — $") + pack.usd;
       btn.addEventListener("click", function () {
         window.track("generate_intent", { source: "pricing-checkout", pack: id });
         // Credits land on the checkout email, so pre-fill the signed-in one.
@@ -100,7 +103,7 @@
       chosenPack = id;
       window.track("generate_intent", { source: "pricing", pack: id,
         resolution: state.resolution, duration: state.duration, model: state.model });
-      $("intentTitle").textContent = "The $" + pack.usd + " pack isn't on sale yet.";
+      $("intentTitle").textContent = L("The $" + pack.usd + " pack isn't on sale yet.", "แพ็ก $" + pack.usd + " ยังไม่เปิดขาย");
       var p = $("intentPanel");
       p.hidden = false;
       p.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -113,19 +116,22 @@
     var email = $("email").value.trim();
     var out = $("emailStatus");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      out.textContent = "That doesn't look like an email address."; return;
+      out.textContent = L("That doesn't look like an email address.", "ดูไม่เหมือนที่อยู่อีเมล"); return;
     }
     fetch("/api/event", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ event: "email_signup", page: location.pathname, email: email,
         source: "pricing", pack: chosenPack }) })
       .then(function (r) {
         out.textContent = r.ok
-          ? "Got it — one email the day generation and checkout open, nothing else."
-          : "That didn't go through, so no address was stored. Try again in a minute.";
+          ? L("Got it — one email the day generation and checkout open, nothing else.",
+            "รับแล้ว — จะส่งอีเมลฉบับเดียวในวันที่เปิดสร้างและชำระเงิน ไม่มีอย่างอื่น")
+          : L("That didn't go through, so no address was stored. Try again in a minute.",
+            "ส่งไม่สำเร็จ จึงยังไม่ได้บันทึกที่อยู่ ลองอีกครั้งในอีกสักครู่");
         if (r.ok) $("email").value = "";
       })
       .catch(function () {
-        out.textContent = "Couldn't reach the server, so nothing was stored. If you're viewing a local copy, that's expected.";
+        out.textContent = L("Couldn't reach the server, so nothing was stored. If you're viewing a local copy, that's expected.",
+          "ติดต่อเซิร์ฟเวอร์ไม่ได้ จึงยังไม่ได้บันทึก ถ้ากำลังเปิดสำเนาในเครื่อง นี่เป็นเรื่องปกติ");
       });
   });
 })();

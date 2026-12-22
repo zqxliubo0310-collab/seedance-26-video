@@ -8,6 +8,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-
 .top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink)}
 .top .navcta{background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600}
 .top .navcta:hover{color:#fff;opacity:.86}
+.lang-switch{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:var(--muted);white-space:nowrap;flex:none}
+.lang-switch a{color:var(--muted);text-decoration:none}
+.lang-switch a:hover,.lang-switch a[aria-current="page"]{color:var(--ink)}
+.lang-switch span{color:var(--faint);font-weight:500}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:999px;padding:14px 26px;font:600 15.5px var(--sans);cursor:pointer;text-decoration:none;transition:opacity .15s}
 .btn:hover{opacity:.86}.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.ghost:hover{background:var(--soft);opacity:1}.btn.small{padding:9px 16px;font-size:13.5px}
@@ -130,7 +134,7 @@ footer nav a{color:var(--muted);text-decoration:none}
 footer p{font-size:13px;color:var(--faint);max-width:78ch;margin:0;line-height:1.65}
 footer p+p{margin-top:8px}
 footer p a{text-decoration:underline}
-@media(max-width:900px){.hero-grid,.work-grid{grid-template-columns:1fr;gap:32px}.stats,.cards,.cards.four{grid-template-columns:1fr 1fr}.pricebox{position:static}.top{gap:18px}.top a:not(.logo):not(.navcta){display:none}}
+@media(max-width:900px){.hero-grid,.work-grid{grid-template-columns:1fr;gap:32px}.stats,.cards,.cards.four{grid-template-columns:1fr 1fr}.pricebox{position:static}.top{gap:18px}.top a:not(.logo):not(.navcta):not(.lang-switch a){display:none}.lang-switch{margin-left:auto}}
 @media(max-width:640px){.wrap{padding:0 20px}.hero{padding-top:36px}.hero-film{aspect-ratio:4/5;margin-top:36px}.films,.stats,.cards,.cards.four,.row,.row3{grid-template-columns:1fr}section.block{padding-top:76px}.stats{padding-top:64px}.panel,.card{padding:26px 22px}.promptbar{left:12px;right:12px;bottom:12px;width:auto}table{font-size:13.5px}.final{padding:96px 0 80px}}
 @media(max-width:700px){.prose table,article table,.panel table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}td,th{min-width:110px}td:first-child,th:first-child{min-width:130px}}
 .hero{padding-top:44px}.hero-film{margin-top:42px}.seg{border-radius:24px}.seg button{padding:8px 13px}
@@ -294,6 +298,32 @@ section.block{padding-top:84px}
 .pack .price{font-size:54px;margin:10px 0 2px}
 .pack ul{margin:18px 0 20px;padding-top:18px}
 .pack li{padding:4px 0 4px 24px}
+/* Thai pages: Noto Sans Thai, taller line-height so vowels and tone marks never clip */
+html[lang="th"]{--sans:"Noto Sans Thai","Noto Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+html[lang="th"] body{font-family:var(--sans);line-height:1.7}
+html[lang="th"] h1,html[lang="th"] h2,html[lang="th"] h3,html[lang="th"] .btn,html[lang="th"] .navcta,
+html[lang="th"] textarea,html[lang="th"] input,html[lang="th"] select,html[lang="th"] .seg button,
+html[lang="th"] .gen-models button,html[lang="th"] label,html[lang="th"] summary,html[lang="th"] .pill{
+  line-height:1.55}
+html[lang="th"] h1,html[lang="th"] .gen-head h1,html[lang="th"] .pricing-head h1{letter-spacing:0;line-height:1.5}
+html[lang="th"] h2.big,html[lang="th"] .final h2{letter-spacing:0;line-height:1.5}
+html[lang="th"] .lede,html[lang="th"] .hint,html[lang="th"] .prose p,html[lang="th"] article p,
+html[lang="th"] .prose li,html[lang="th"] article li,html[lang="th"] footer p,html[lang="th"] .faq p,
+html[lang="th"] .mini p,html[lang="th"] .pack li{line-height:1.7}
+html[lang="th"] textarea,html[lang="th"] input[type=text],html[lang="th"] input[type=email],html[lang="th"] select{
+  line-height:1.65;padding-top:12px;padding-bottom:12px}
+html[lang="th"] .btn{line-height:1.5;padding-top:12px;padding-bottom:12px}
+html[lang="th"] .pricebox .amount,html[lang="th"] .pack .price{line-height:1.2}
+html[lang="th"] .gen-models button,html[lang="th"] .seg button{line-height:1.5}
+@media(max-width:640px){
+  html[lang="th"] .gen-head h1,html[lang="th"] .pricing-head h1{white-space:normal;font-size:24px}
+  html[lang="th"] .top{flex-wrap:wrap;row-gap:8px}
+  html[lang="th"] .pack li{line-height:1.65}
+  html[lang="th"] .gen-controls textarea{min-height:96px}
+  html[lang="th"] .prose table,html[lang="th"] article table,html[lang="th"] .panel table{
+    display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+}
+
 @media(max-width:640px){
   .pricing-head{padding:12px 0 10px}
   .pricing-head h1{font-size:24px;white-space:nowrap}

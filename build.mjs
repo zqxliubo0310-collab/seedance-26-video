@@ -15,11 +15,37 @@ const pages = [
   ["/terms/", "0.3", "Terms: credits that never expire, refunds, free images and no free video"],
   ["/support/", "0.3", "Customer support: email zqx0310liubo@gmail.com for account, refund and generation questions"]
 ];
+const thaiPages = [
+  ["/th/", "1.0", "เครื่องมืออิสระ Seedance 2.6: ตัวสร้างพรอมต์ฟรี เครื่องคำนวณต้นทุนต่อคลิปเป็น USD และภาพแรกฟรี", "/"],
+  ["/th/seedance-2-6-prompts/", "0.9", "พรอมต์ Seedance 2.6: ตัวสร้างพรอมต์ฟรี เทมเพลต และบทพูดภาษาไทยพร้อมลิปซิงก์", "/seedance-2-6-prompts/"],
+  ["/th/pricing/", "0.9", "ราคา Seedance 2.6: แพ็กเครดิตเริ่ม $5 ไม่มีรายเดือน ภาพแรกฟรี ระบบชำระเงินยังไม่เปิด", "/pricing/"]
+];
 const today = new Date().toISOString().slice(0, 10);
 
+function altLinks(enPath, thPath) {
+  return (
+    `<xhtml:link rel="alternate" hreflang="en" href="${domain}${enPath}"/>` +
+    `<xhtml:link rel="alternate" hreflang="th" href="${domain}${thPath}"/>` +
+    `<xhtml:link rel="alternate" hreflang="x-default" href="${domain}${enPath}"/>`
+  );
+}
+
+function urlEntry(path, priority, alts) {
+  return `  <url><loc>${domain}${path}</loc><lastmod>${today}</lastmod><priority>${priority}</priority>${alts || ""}</url>`;
+}
+
+const sitemapUrls = [];
+for (const [p, pr] of pages) {
+  const th = thaiPages.find((row) => row[3] === p);
+  sitemapUrls.push(urlEntry(p, pr, th ? altLinks(p, th[0]) : ""));
+}
+for (const [p, pr, , en] of thaiPages) {
+  sitemapUrls.push(urlEntry(p, pr, altLinks(en, p)));
+}
+
 writeFileSync(new URL("./sitemap.xml", import.meta.url),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  pages.map(([p, pr]) => `  <url><loc>${domain}${p}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join("\n") +
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
+  sitemapUrls.join("\n") +
   `\n</urlset>\n`);
 
 writeFileSync(new URL("./robots.txt", import.meta.url),
@@ -54,7 +80,14 @@ input: flagship $0.253/s 720p, $0.622/s 1080p, $1.011/s 4K; Flash $0.102/s
 720p, $0.204/s 1080p. Kling 4.5 is a Preview: 3-45s, 480p Draft Mode, 1080p
 final, no 4K.
 
+Thai MVP pages live under /th/ with the same slugs as the English homepage,
+prompt builder and pricing pages. They are an independent tool, not an
+official ByteDance or BytePlus site. Thai dialogue is in the model's listed
+lip-sync languages; Thai prompt-input support was reported by a third-party
+article (CoAI) and is not yet verified on official BytePlus docs.
+
 ## Pages
 ${pages.map(([p, , d]) => `- ${domain}${p} — ${d}`).join("\n")}
+${thaiPages.map(([p, , d]) => `- ${domain}${p} — ${d}`).join("\n")}
 `);
 console.log("Wrote sitemap.xml, robots.txt, llms.txt for", domain);

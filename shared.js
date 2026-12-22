@@ -1,9 +1,13 @@
 // Shared clipboard helper with a fallback for non-secure contexts.
+// L() returns Thai copy on /th/ pages (html lang="th") and English elsewhere.
+window.L = function (en, th) {
+  return document.documentElement.lang === "th" ? th : en;
+};
 window.copyText = function (text, btn) {
   var done = function () {
     if (!btn) return;
     var old = btn.textContent;
-    btn.textContent = "Copied ✓";
+    btn.textContent = window.L("Copied ✓", "คัดลอกแล้ว ✓");
     setTimeout(function () { btn.textContent = old; }, 1600);
   };
   if (navigator.clipboard && window.isSecureContext) {

@@ -26,6 +26,12 @@ input: flagship $0.253/s 720p, $0.622/s 1080p, $1.011/s 4K; Flash $0.102/s
 720p, $0.204/s 1080p. Kling 4.5 is a Preview: 3-45s, 480p Draft Mode, 1080p
 final, no 4K.
 
+Thai MVP pages live under /th/ with the same slugs as the English homepage,
+prompt builder and pricing pages. They are an independent tool, not an
+official ByteDance or BytePlus site. Thai dialogue is in the model's listed
+lip-sync languages; Thai prompt-input support was reported by a third-party
+article (CoAI) and is not yet verified on official BytePlus docs.
+
 ## Pages
 - https://seedance-26-video-gpdc.vercel.app/ — Seedance 2.6 Video Generator — free prompt builder and provider price calculator, 4-30s up to 4K with native audio
 - https://seedance-26-video-gpdc.vercel.app/seedance-2-6-prompts/ — Free Seedance 2.6 prompt builder: @Image1/@Video1/@Audio1 numbering, shot timing, 11-language dialogue, camera moves, sound, plus original templates
@@ -35,3 +41,6 @@ final, no 4K.
 - https://seedance-26-video-gpdc.vercel.app/privacy/ — Privacy
 - https://seedance-26-video-gpdc.vercel.app/terms/ — Terms: credits that never expire, refunds, free images and no free video
 - https://seedance-26-video-gpdc.vercel.app/support/ — Customer support: email zqx0310liubo@gmail.com for account, refund and generation questions
+- https://seedance-26-video-gpdc.vercel.app/th/ — เครื่องมืออิสระ Seedance 2.6: ตัวสร้างพรอมต์ฟรี เครื่องคำนวณต้นทุนต่อคลิปเป็น USD และภาพแรกฟรี
+- https://seedance-26-video-gpdc.vercel.app/th/seedance-2-6-prompts/ — พรอมต์ Seedance 2.6: ตัวสร้างพรอมต์ฟรี เทมเพลต และบทพูดภาษาไทยพร้อมลิปซิงก์
+- https://seedance-26-video-gpdc.vercel.app/th/pricing/ — ราคา Seedance 2.6: แพ็กเครดิตเริ่ม $5 ไม่มีรายเดือน ภาพแรกฟรี ระบบชำระเงินยังไม่เปิด

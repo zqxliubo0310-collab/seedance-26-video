@@ -15,6 +15,7 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  var L = window.L || function (en) { return en; };
   if (!$("heroGenerate") || !window.SD26) return;
   var state = window.SD26.state;
   var P = window.PRICING;
@@ -53,7 +54,7 @@
   function modal(html) {
     $("modalRoot").innerHTML =
       '<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true">' +
-      '<button class="modal-x" id="modalX" type="button" aria-label="Close">×</button>' + html + "</div></div>";
+      '<button class="modal-x" id="modalX" type="button" aria-label="' + L("Close", "ปิด") + '">×</button>' + html + "</div></div>";
     $("modalX").addEventListener("click", closeModal);
     $("modalBack").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
     var first = $("modalRoot").querySelector("input,button:not(.modal-x)");
@@ -67,10 +68,11 @@
     $("genNote").textContent = "";
     if (state.mode === "image" && !isOwnerMode())
       $("genPrice").textContent = me.user
-        ? (me.user.freeImagesLeft > 0 ? "Free" : P.images.creditsEach + " credits")
-        : (freeAvailable ? "Free" : P.images.creditsEach + " credits");
+        ? (me.user.freeImagesLeft > 0 ? L("Free", "ฟรี") : P.images.creditsEach + L(" credits", " เครดิต"))
+        : (freeAvailable ? L("Free", "ฟรี") : P.images.creditsEach + L(" credits", " เครดิต"));
     if (isOwnerMode()) {
-      account.innerHTML = 'Owner test · <button type="button" class="linklike" id="ownerOff">off</button>';
+      account.innerHTML = L('Owner test · <button type="button" class="linklike" id="ownerOff">off</button>',
+        'ทดสอบเจ้าของ · <button type="button" class="linklike" id="ownerOff">ปิด</button>');
       $("ownerOff").addEventListener("click", function () {
         try { sessionStorage.removeItem(OWNER_KEY); } catch (e) {}
         renderChrome();
@@ -78,8 +80,9 @@
       return;
     }
     if (!me.user) { account.textContent = ""; return; }
-    account.innerHTML = "<b>" + num(me.user.balance) + "</b> credits" +
-      ' · <button type="button" class="linklike" id="genSignOut">sign out</button>';
+    account.innerHTML = "<b>" + num(me.user.balance) + "</b>" + L(" credits", " เครดิต") +
+      L(' · <button type="button" class="linklike" id="genSignOut">sign out</button>',
+        ' · <button type="button" class="linklike" id="genSignOut">ออกจากระบบ</button>');
     $("genSignOut").addEventListener("click", function () {
       api("/api/auth", { action: "logout" }).then(function () { me.user = null; renderChrome(); $("genHistory").innerHTML = ""; });
     });
@@ -90,19 +93,20 @@
   function authModal(tab) {
     var signup = tab !== "login";
     modal(
-      "<h3>" + (signup ? "Create your account" : "Welcome back") + "</h3>" +
+      "<h3>" + (signup ? L("Create your account", "สร้างบัญชี") : L("Welcome back", "ยินดีต้อนรับกลับ")) + "</h3>" +
       "<p>" + (signup
-        ? "An email and a password, so credits have somewhere to land."
-        : "Credits bought with this email will be waiting on the account.") + "</p>" +
+        ? L("An email and a password, so credits have somewhere to land.", "ใช้อีเมลและรหัสผ่าน เพื่อให้เครดิตมีที่ลง")
+        : L("Credits bought with this email will be waiting on the account.", "เครดิตที่ซื้อด้วยอีเมลนี้จะรออยู่ในบัญชี")) + "</p>" +
       '<form id="authForm" class="auth-stack">' +
       '<input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>' +
-      '<input id="authPassword" type="password" placeholder="Password, 10+ characters" autocomplete="' +
+      '<input id="authPassword" type="password" placeholder="' + L("Password, 10+ characters", "รหัสผ่าน อย่างน้อย 10 ตัว") + '" autocomplete="' +
         (signup ? "new-password" : "current-password") + '" required>' +
-      '<button class="btn" type="submit">' + (signup ? "Create account" : "Sign in") + "</button></form>" +
+      '<button class="btn" type="submit">' + (signup ? L("Create account", "สร้างบัญชี") : L("Sign in", "เข้าสู่ระบบ")) + "</button></form>" +
       '<p class="hint" id="authStatus" role="status"></p>' +
-      (signup ? '<p class="hint">No reset link yet — there\'s no sending domain behind this site — so put the password in your password manager. Use the same email at checkout and credits land here.</p>' : "") +
-      '<p class="hint">' + (signup ? "Already have an account?" : "New here?") +
-      ' <button type="button" class="linklike" id="authSwitch">' + (signup ? "Sign in" : "Create one") + "</button></p>");
+      (signup ? L('<p class="hint">No reset link yet — there\'s no sending domain behind this site — so put the password in your password manager. Use the same email at checkout and credits land here.</p>',
+        '<p class="hint">ยังไม่มีลิงก์รีเซ็ต เพราะเว็บนี้ยังไม่มีโดเมนส่งเมล — เก็บรหัสผ่านไว้ในตัวจัดการรหัสผ่าน ใช้อีเมลเดียวกันตอนชำระเงิน แล้วเครดิตจะเข้าบัญชีนี้</p>') : "") +
+      '<p class="hint">' + (signup ? L("Already have an account?", "มีบัญชีแล้ว?") : L("New here?", "เพิ่งมาที่นี่?")) +
+      ' <button type="button" class="linklike" id="authSwitch">' + (signup ? L("Sign in", "เข้าสู่ระบบ") : L("Create one", "สร้างบัญชี")) + "</button></p>");
     $("authSwitch").addEventListener("click", function () { authModal(signup ? "login" : "signup"); });
     $("authForm").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -120,12 +124,14 @@
   // The only thing standing between a visitor and more generation. Clean:
   // three packs, one line of context, nothing about how the site is built.
   function packsRows(needed, balance) {
+    var links = (window.SITE_CONFIG && window.SITE_CONFIG.checkout) || {};
     return '<div class="modal-packs">' + P.packs.map(function (pack) {
       var covers = pack.credits + balance >= needed;
+      var live = /^https:\/\//.test(String(links[pack.id] || ""));
       return '<div class="modal-pack' + (covers ? "" : " short") + '">' +
-        "<div><b>$" + pack.usd + "</b> · " + num(pack.credits) + " credits" +
-        "<span>" + (covers ? "credits never expire" : "doesn't cover this one") + "</span></div>" +
-        '<button class="btn small" type="button" data-buy="' + pack.id + '">Buy</button></div>';
+        "<div><b>$" + pack.usd + "</b> · " + num(pack.credits) + L(" credits", " เครดิต") +
+        "<span>" + (covers ? L("credits never expire", "เครดิตไม่หมดอายุ") : L("doesn't cover this one", "ไม่พอสำหรับรายการนี้")) + "</span></div>" +
+        '<button class="btn small" type="button" data-buy="' + pack.id + '">' + L("Buy", live ? "ซื้อ" : "แจ้งเมื่อเปิด") + "</button></div>";
     }).join("") + "</div>";
   }
   function bindPacks(root, needed, balance, what) {
@@ -145,37 +151,40 @@
         }
         // Checkout isn't live yet. One short line and an email box — no
         // explanation of stores, reviews or databases.
-        modal("<h3>Almost there</h3><p>Checkout opens shortly. Leave your email and we'll tell you the moment you can buy credits.</p>" +
+        modal("<h3>" + L("Almost there", "ใกล้แล้ว") + "</h3><p>" +
+          L("Checkout opens shortly. Leave your email and we'll tell you the moment you can buy credits.",
+            "ระบบชำระเงินจะเปิดในไม่ช้า ฝากอีเมลไว้ แล้วเราจะแจ้งทันทีที่ซื้อเครดิตได้") + "</p>" +
           '<form id="emailForm" class="authform"><input id="email" type="email" placeholder="you@example.com" autocomplete="email">' +
-          '<button class="btn" type="submit">Email me</button></form>' +
+          '<button class="btn" type="submit">' + L("Email me", "แจ้งทางอีเมล") + "</button></form>" +
           '<p class="hint" id="emailStatus" role="status"></p>');
         $("emailForm").addEventListener("submit", function (e) {
           e.preventDefault();
           var email = $("email").value.trim(), out = $("emailStatus");
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { out.textContent = "That doesn't look like an email address."; return; }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { out.textContent = L("That doesn't look like an email address.", "ดูไม่เหมือนที่อยู่อีเมล"); return; }
           fetch("/api/event", { method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ event: "email_signup", page: location.pathname, email: email,
               source: "packs-" + id }) })
             .then(function (r) {
-              out.textContent = r.ok ? "Done — one email when checkout opens." : "That didn't go through. Try again in a minute.";
+              out.textContent = r.ok ? L("Done — one email when checkout opens.", "เรียบร้อย — จะส่งอีเมลฉบับเดียวเมื่อเปิดชำระเงิน")
+                : L("That didn't go through. Try again in a minute.", "ส่งไม่สำเร็จ ลองอีกครั้งในอีกสักครู่");
               if (r.ok) $("email").value = "";
-            }).catch(function () { out.textContent = "Couldn't reach the server."; });
+            }).catch(function () { out.textContent = L("Couldn't reach the server.", "ติดต่อเซิร์ฟเวอร์ไม่ได้"); });
         });
       });
     });
   }
   function packsModal(needed, balance, what) {
-    modal("<h3>Add credits</h3><p>" + esc(what) + " is <b>" + num(needed) + " credits</b>" +
-      (balance ? " and you have " + num(balance) : "") + ". One-time packs, no subscription.</p>" +
+    modal("<h3>" + L("Add credits", "เติมเครดิต") + "</h3><p>" + esc(what) + L(" is <b>", " ใช้ <b>") + num(needed) + L(" credits</b>", " เครดิต</b>") +
+      (balance ? L(" and you have ", " และคุณมี ") + num(balance) : "") + L(". One-time packs, no subscription.</p>", " แพ็กครั้งเดียว ไม่มีรายเดือน</p>") +
       packsRows(needed, balance) +
-      '<p class="hint"><a href="pricing/">All prices</a></p>');
+      L('<p class="hint"><a href="pricing/">All prices</a></p>', '<p class="hint"><a href="pricing/">ราคาทั้งหมด</a></p>'));
     bindPacks($("modalRoot"), needed, balance, what);
   }
 
   function confirmModal(title, body, actionLabel, run) {
     modal("<h3>" + esc(title) + "</h3><p>" + body + "</p>" +
       '<div class="btnrow"><button class="btn" id="confirmGo" type="button">' + esc(actionLabel) + "</button>" +
-      '<button class="btn ghost" id="confirmNo" type="button">Not yet</button></div>');
+      '<button class="btn ghost" id="confirmNo" type="button">' + L("Not yet", "ยังไม่ทำ") + "</button></div>");
     $("confirmNo").addEventListener("click", closeModal);
     $("confirmGo").addEventListener("click", function () { closeModal(); run(); });
   }
@@ -185,12 +194,12 @@
   function stageBusy(kind, started) {
     var s = Math.round((Date.now() - started) / 1000);
     stage('<div class="gen-busy"><div class="gen-spinner" aria-hidden="true"></div>' +
-      "<b>" + (kind === "image" ? "Making your image" : "Rendering your clip") + "</b>" +
-      "<p>" + s + "s" + (kind === "image" ? "" : " · clips take a few minutes") + "</p></div>");
+      "<b>" + (kind === "image" ? L("Making your image", "กำลังสร้างภาพ") : L("Rendering your clip", "กำลังเรนเดอร์คลิป")) + "</b>" +
+      "<p>" + s + L("s", " วินาที") + (kind === "image" ? "" : L(" · clips take a few minutes", " · คลิปใช้เวลาไม่กี่นาที")) + "</p></div>");
   }
   function stageError(message, owner) {
-    stage('<div class="gen-empty"><b>That didn\'t go through</b><p>' + esc(message) + "</p>" +
-      (owner ? '<button class="btn small ghost" id="ownerAgain" type="button">Re-paste owner token</button>' : "") + "</div>");
+    stage('<div class="gen-empty"><b>' + L("That didn't go through", "รายการนี้ไม่สำเร็จ") + "</b><p>" + esc(message) + "</p>" +
+      (owner ? '<button class="btn small ghost" id="ownerAgain" type="button">' + L("Re-paste owner token", "วางโทเคนเจ้าของอีกครั้ง") + "</button>" : "") + "</div>");
     var b = $("ownerAgain"); if (b) b.addEventListener("click", ownerModal);
   }
 
@@ -199,8 +208,9 @@
     return state.images.reduce(function (chain, im, i) {
       return chain.then(function () {
         if (im.url) { urls.push(im.url); return; }
-        stage('<div class="gen-busy"><div class="gen-spinner"></div><b>Uploading reference ' +
-          (i + 1) + " of " + state.images.length + "</b><p>Only now, because you're generating with it.</p></div>");
+        stage('<div class="gen-busy"><div class="gen-spinner"></div><b>' + L("Uploading reference ", "กำลังอัปโหลดภาพอ้างอิง ") +
+          (i + 1) + L(" of ", " จาก ") + state.images.length + "</b><p>" +
+          L("Only now, because you're generating with it.", "เพิ่งอัปโหลดตอนนี้ เพราะกำลังจะใช้สร้าง") + "</p></div>");
         return api("/api/upload", { data: im.dataUri }, owner).then(function (d) {
           if (d.error) throw new Error(d.message);
           im.url = d.url; urls.push(d.url);
@@ -216,29 +226,30 @@
         if (d.status === "processing") {
           if (Date.now() - started > 20 * 60 * 1000) {
             busy = false; $("heroGenerate").disabled = false;
-            return stageError("Still running after 20 minutes, which isn't normal. Don't submit it again — check your history in a while, and credits come back if it failed.");
+            return stageError(L("Still running after 20 minutes, which isn't normal. Don't submit it again — check your history in a while, and credits come back if it failed.",
+              "ยังทำงานหลัง 20 นาที ซึ่งไม่ปกติ อย่าส่งซ้ำ — ดูประวัติอีกสักพัก และเครดิตจะคืนถ้างานล้มเหลว"));
           }
           return poll(job, kind, started, owner, kind === "image" ? 3000 : 6000);
         }
         busy = false; $("heroGenerate").disabled = false;
         if (d.status === "success") { showResult(d, owner); if (me.user) refreshAccount(); }
-        else { stageError(d.message || "That job failed, and your credits are back.", owner); if (me.user) refreshAccount(); }
+        else { stageError(d.message || L("That job failed, and your credits are back.", "งานนี้ล้มเหลว และเครดิตคืนแล้ว"), owner); if (me.user) refreshAccount(); }
       }).catch(function () { poll(job, kind, started, owner, 6000); });
     }, delay || 1500);
   }
 
   function showResult(d, owner) {
     var meta = owner && (d.creditsCost != null || d.cost != null)
-      ? '<p class="hint">Provider charged ' + esc(d.creditsCost != null ? d.creditsCost + " Credits" : "") +
+      ? '<p class="hint">' + L("Provider charged ", "ผู้ให้บริการคิด ") + esc(d.creditsCost != null ? d.creditsCost + " Credits" : "") +
         (d.cost != null ? " ($" + esc(d.cost) + ")" : "") + ".</p>" : "";
     if (d.imageURL) {
-      stage('<div class="result gen-result"><img src="' + esc(d.imageURL) + '" alt="Your generated image">' +
-        '<div class="btnrow"><a class="btn small" href="' + esc(d.imageURL) + '" download target="_blank" rel="noopener">Download</a>' +
-        '<button class="btn small ghost" id="useRef" type="button">Use in a video</button></div>' +
+      stage('<div class="result gen-result"><img src="' + esc(d.imageURL) + '" alt="' + L("Your generated image", "ภาพที่สร้างแล้ว") + '">' +
+        '<div class="btnrow"><a class="btn small" href="' + esc(d.imageURL) + '" download target="_blank" rel="noopener">' + L("Download", "ดาวน์โหลด") + "</a>" +
+        '<button class="btn small ghost" id="useRef" type="button">' + L("Use in a video", "ใช้ในวิดีโอ") + "</button></div>" +
         '<p class="hint">' + esc(d.note || "") + "</p>" + meta +
-        (owner || me.user ? "" : '<div class="gen-keepgoing"><b>Keep going</b>' +
+        (owner || me.user ? "" : '<div class="gen-keepgoing"><b>' + L("Keep going", "ทำต่อ") + "</b>" +
           packsRows(quote(), 0) + "</div>") + "</div>");
-      if (!owner && !me.user) bindPacks($("genStage"), quote(), 0, "A video like the one set up here");
+      if (!owner && !me.user) bindPacks($("genStage"), quote(), 0, L("A video like the one set up here", "วิดีโอแบบที่ตั้งไว้ที่นี่"));
       $("useRef").addEventListener("click", function () {
         fetch(d.imageURL).then(function (r) { return r.blob(); }).then(function (blob) {
           var reader = new FileReader();
@@ -249,18 +260,20 @@
             $("heroPrompt").focus();
           };
           reader.readAsDataURL(blob);
-        }).catch(function () { stageError("Couldn't pull that image back in. Download it and add it as a reference instead."); });
+        }).catch(function () { stageError(L("Couldn't pull that image back in. Download it and add it as a reference instead.",
+          "ดึงภาพกลับมาไม่ได้ ดาวน์โหลดแล้วเพิ่มเป็นภาพอ้างอิงแทน")); });
       });
       return;
     }
     stage('<div class="result gen-result">' + (d.hevc
-      ? (d.lastFrameURL ? '<img src="' + esc(d.lastFrameURL) + '" alt="Last frame of your clip">' : "")
+      ? (d.lastFrameURL ? '<img src="' + esc(d.lastFrameURL) + '" alt="' + L("Last frame of your clip", "เฟรมสุดท้ายของคลิป") + '">' : "")
         + '<video controls playsinline preload="metadata" src="' + esc(d.videoURL) + '" hidden></video>'
       : '<video controls playsinline src="' + esc(d.videoURL) + '"></video>') +
-      '<div class="btnrow"><a class="btn" href="' + esc(d.videoURL) + '" download target="_blank" rel="noopener">Download the clip</a>' +
-      (d.hevc ? '<button class="btn ghost" id="tryPlay" type="button">Try playing it here</button>' : "") + "</div>" +
+      '<div class="btnrow"><a class="btn" href="' + esc(d.videoURL) + '" download target="_blank" rel="noopener">' + L("Download the clip", "ดาวน์โหลดคลิป") + "</a>" +
+      (d.hevc ? '<button class="btn ghost" id="tryPlay" type="button">' + L("Try playing it here", "ลองเล่นที่นี่") + "</button>" : "") + "</div>" +
       '<p class="hint">' + esc(d.note || "") +
-      (d.hevc ? ' For the web: <code>ffmpeg -i clip.mp4 -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a copy clip-h264.mp4</code>' : "") +
+      (d.hevc ? L(' For the web: <code>ffmpeg -i clip.mp4 -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a copy clip-h264.mp4</code>',
+        ' สำหรับเว็บ: <code>ffmpeg -i clip.mp4 -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a copy clip-h264.mp4</code>') : "") +
       "</p>" + meta + "</div>");
     var t = $("tryPlay");
     if (t) t.addEventListener("click", function () {
@@ -280,14 +293,14 @@
             busy = false; $("heroGenerate").disabled = false;
             if (d.freeUsed || d._status === 402) {
               freeAvailable = false; renderChrome();
-              stage('<div class="gen-empty"><b>' + esc(d.message || "That was your free image.") + "</b></div>");
-              return packsModal(P.images.creditsEach, 0, "Another image");
+              stage('<div class="gen-empty"><b>' + esc(d.message || L("That was your free image.", "นั่นคือภาพฟรีของคุณแล้ว")) + "</b></div>");
+              return packsModal(P.images.creditsEach, 0, L("Another image", "ภาพอีกภาพ"));
             }
-            return stageError(d.message || "The image didn't go through.");
+            return stageError(d.message || L("The image didn't go through.", "สร้างภาพไม่สำเร็จ"));
           }
           freeAvailable = false;
           poll(d.job, "image", started, false);
-        }).catch(function () { busy = false; $("heroGenerate").disabled = false; stageError("Couldn't reach the server."); });
+        }).catch(function () { busy = false; $("heroGenerate").disabled = false; stageError(L("Couldn't reach the server.", "ติดต่อเซิร์ฟเวอร์ไม่ได้")); });
       return;
     }
     api("/api/image", { prompt: prompt(), ratio: state.ratio, resolution: state.imageResolution,
@@ -295,15 +308,15 @@
       if (d.error && d.needsConfirmation && !owner) {
         busy = false; $("heroGenerate").disabled = false;
         if ((me.user.balance || 0) >= P.images.creditsEach)
-          confirmModal("Your free image is used", esc(d.message), "Make it for 5 credits",
+          confirmModal(L("Your free image is used", "ใช้ภาพฟรีไปแล้ว"), esc(d.message), L("Make it for 5 credits", "สร้างด้วย 5 เครดิต"),
             function () { runImage(false, true); });
-        else packsModal(P.images.creditsEach, d.balance || 0, "An image");
+        else packsModal(P.images.creditsEach, d.balance || 0, L("An image", "ภาพหนึ่งภาพ"));
         return;
       }
       if (d.error) {
         busy = false; $("heroGenerate").disabled = false;
-        if (!owner && d.credits != null && d._status === 402) return packsModal(d.credits, d.balance || 0, "An image");
-        return stageError((d.message || "The image didn't go through.") +
+        if (!owner && d.credits != null && d._status === 402) return packsModal(d.credits, d.balance || 0, L("An image", "ภาพหนึ่งภาพ"));
+        return stageError((d.message || L("The image didn't go through.", "สร้างภาพไม่สำเร็จ")) +
           (owner ? " If that sounds like the public path answering, the token in this tab doesn't match Vercel's." : ""), owner);
       }
       if (me.user) {
@@ -312,12 +325,13 @@
         renderChrome();
       }
       poll(d.job, "image", started, owner);
-    }).catch(function () { busy = false; $("heroGenerate").disabled = false; stageError("Couldn't reach the server. Nothing was charged.", owner); });
+    }).catch(function () { busy = false; $("heroGenerate").disabled = false; stageError(L("Couldn't reach the server. Nothing was charged.", "ติดต่อเซิร์ฟเวอร์ไม่ได้ ยังไม่มีการตัดเครดิต"), owner); });
   }
 
   function runVideo(owner) {
     if (state.images.length && !(me.setup && me.setup.uploads) && !me.uploads) {
-      return stageError("Reference uploads aren't connected yet. Remove them for a text-only clip. Nothing was charged.", owner);
+      return stageError(L("Reference uploads aren't connected yet. Remove them for a text-only clip. Nothing was charged.",
+        "ยังเชื่อมการอัปโหลดภาพอ้างอิงไม่ได้ ลบออกเพื่อสร้างคลิปจากข้อความอย่างเดียว ยังไม่มีการตัดเครดิต"), owner);
     }
     busy = true; $("heroGenerate").disabled = true;
     var started = Date.now();
@@ -328,15 +342,15 @@
     }).then(function (d) {
       if (d.error) {
         busy = false; $("heroGenerate").disabled = false;
-        if (!owner && d._status === 402 && d.credits != null) return packsModal(d.credits, d.balance || 0, "This clip");
-        return stageError((d.message || "The job didn't go through.") +
+        if (!owner && d._status === 402 && d.credits != null) return packsModal(d.credits, d.balance || 0, L("This clip", "คลิปนี้"));
+        return stageError((d.message || L("The job didn't go through.", "งานนี้ไม่สำเร็จ")) +
           (owner ? " If that sounds like the public path answering, the token in this tab doesn't match Vercel's." : ""), owner);
       }
       if (me.user && d.balance != null) { me.user.balance = d.balance; renderChrome(); }
       poll(d.job, "video", started, owner);
     }).catch(function (e) {
       busy = false; $("heroGenerate").disabled = false;
-      stageError(e.message || "That didn't go through. Nothing was charged.", owner);
+      stageError(e.message || L("That didn't go through. Nothing was charged.", "รายการนี้ไม่สำเร็จ ยังไม่มีการตัดเครดิต"), owner);
     });
   }
 
@@ -344,26 +358,27 @@
     if (kind === "image") {
       if (me.user.freeImagesLeft > 0) return runImage(false, false);
       if (me.user.balance >= P.images.creditsEach)
-        return confirmModal("5 credits for this image",
-          "Balance " + num(me.user.balance) + ", " + num(me.user.balance - 5) + " after.",
-          "Generate", function () { runImage(false, true); });
-      return packsModal(P.images.creditsEach, me.user.balance, "An image");
+        return confirmModal(L("5 credits for this image", "5 เครดิตสำหรับภาพนี้"),
+          L("Balance ", "ยอดคงเหลือ ") + num(me.user.balance) + L(", ", " และ ") + num(me.user.balance - 5) + L(" after.", " หลังสร้าง"),
+          L("Generate", "สร้าง"), function () { runImage(false, true); });
+      return packsModal(P.images.creditsEach, me.user.balance, L("An image", "ภาพหนึ่งภาพ"));
     }
     var q = quote();
-    if (me.user.balance < q) return packsModal(q, me.user.balance, "This " + state.duration + "s video");
-    confirmModal(num(q) + " credits for this clip",
-      state.resolution.replace("4k", "4K") + " · " + state.duration + "s · " + state.ratio +
-      (state.images.length ? " · " + state.images.length + " reference(s)" : "") +
-      ". Balance " + num(me.user.balance) + " now, " + num(me.user.balance - q) +
-      " after. A failure or a blocked prompt brings every credit back; a clip that succeeds but isn't to your taste is charged, because the provider billed us.",
-      "Generate", function () { runVideo(false); });
+    if (me.user.balance < q) return packsModal(q, me.user.balance, L("This " + state.duration + "s video", "วิดีโอ " + state.duration + " วินาทีนี้"));
+    confirmModal(num(q) + L(" credits for this clip", " เครดิตสำหรับคลิปนี้"),
+      state.resolution.replace("4k", "4K") + " · " + state.duration + L("s · ", " วินาที · ") + state.ratio +
+      (state.images.length ? " · " + state.images.length + L(" reference(s)", " ภาพอ้างอิง") : "") +
+      L(". Balance ", " ยอดคงเหลือ ") + num(me.user.balance) + L(" now, ", " ตอนนี้ ") + num(me.user.balance - q) +
+      L(" after. A failure or a blocked prompt brings every credit back; a clip that succeeds but isn't to your taste is charged, because the provider billed us.",
+        " หลังสร้าง ถ้าล้มเหลวหรือพรอมต์ถูกบล็อก เครดิตคืนทั้งหมด คลิปที่สำเร็จแต่ไม่ถูกใจยังถูกคิด เพราะผู้ให้บริการคิดเงินเราแล้ว"),
+      L("Generate", "สร้าง"), function () { runVideo(false); });
   }
 
   $("heroGenerate").addEventListener("click", function () {
     if (busy) return;
     if (!prompt()) {
       $("heroPrompt").focus();
-      $("genNote").textContent = "Write a prompt first.";
+      $("genNote").textContent = L("Write a prompt first.", "เขียนพรอมต์ก่อน");
       return;
     }
     var kind = state.mode === "image" ? "image" : "video";
@@ -378,8 +393,8 @@
     if (!me.user) {
       // Guests: one free image runs for real; anything paid shows packs.
       if (kind === "image" && freeAvailable) return runImage(false, false);
-      if (kind === "image") return packsModal(P.images.creditsEach, 0, "Another image");
-      return packsModal(quote(), 0, "This " + state.duration + "s video");
+      if (kind === "image") return packsModal(P.images.creditsEach, 0, L("Another image", "ภาพอีกภาพ"));
+      return packsModal(quote(), 0, L("This " + state.duration + "s video", "วิดีโอ " + state.duration + " วินาทีนี้"));
     }
     proceed(kind);
   });
@@ -394,17 +409,18 @@
     if (!me.user) return;
     api("/api/status?history=1").then(function (d) {
       if (!d.jobs || !d.jobs.length) { $("genHistory").innerHTML = ""; return; }
-      $("genHistory").innerHTML = '<div class="gen-history"><h4>Your recent jobs</h4>' +
+      $("genHistory").innerHTML = '<div class="gen-history"><h4>' + L("Your recent jobs", "งานล่าสุดของคุณ") + "</h4>" +
         d.jobs.slice(0, 8).map(function (j) {
-          var what = j.kind === "image" ? "Image"
-            : "Video " + j.resolution + " " + j.duration + "s";
+          var what = j.kind === "image" ? L("Image", "ภาพ")
+            : L("Video ", "วิดีโอ ") + j.resolution + " " + j.duration + L("s", " วินาที");
           var link = j.videoURL || j.imageURL;
           return '<div class="jobrow"><span><b>' + esc(what) + "</b> · " +
-            (j.free ? "free" : j.credits + " credits") + " · " + esc(j.status) +
-            (j.refunded ? " · refunded" : "") + '<br><span class="hint">' + esc((j.prompt || "").slice(0, 110)) + "</span></span>" +
-            (link ? '<a class="btn small ghost" href="' + esc(link) + '" target="_blank" rel="noopener">Download</a>' : "") + "</div>";
+            (j.free ? L("free", "ฟรี") : j.credits + L(" credits", " เครดิต")) + " · " + esc(j.status) +
+            (j.refunded ? L(" · refunded", " · คืนเครดิตแล้ว") : "") + '<br><span class="hint">' + esc((j.prompt || "").slice(0, 110)) + "</span></span>" +
+            (link ? '<a class="btn small ghost" href="' + esc(link) + '" target="_blank" rel="noopener">' + L("Download", "ดาวน์โหลด") + "</a>" : "") + "</div>";
         }).join("") +
-        '<p class="hint">Records stay 90 days; provider file links expire much sooner, so download what you want to keep.</p></div>';
+        L('<p class="hint">Records stay 90 days; provider file links expire much sooner, so download what you want to keep.</p></div>',
+          '<p class="hint">เก็บบันทึก 90 วัน ลิงก์ไฟล์ของผู้ให้บริการหมดอายุเร็วกว่านั้น ดาวน์โหลดสิ่งที่ต้องการเก็บไว้</p></div>');
     });
   }
   function refreshAccount() {
