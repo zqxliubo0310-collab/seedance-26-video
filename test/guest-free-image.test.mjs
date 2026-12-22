@@ -2,14 +2,23 @@
 // that never crosses 5 provider Credits.
 //
 //   node test/guest-free-image.test.mjs
+import crypto from "crypto";
 import { createRequire } from "module";
-Object.assign(process.env, { GENERATION_ENABLED: "1", APIMART_API_KEY: "test-key-not-real" });
+const { privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+Object.assign(process.env, {
+  GENERATION_ENABLED: "1", APIMART_API_KEY: "test-key-not-real",
+  WAFFO_MERCHANT_ID: "MER_test",
+  WAFFO_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" })
+});
 delete process.env.PUBLIC_GENERATION;
 
 let seq = 0, refuse = false;
 globalThis.fetch = async (url, opts = {}) => {
   const u = String(url);
   const json = (status, data) => ({ ok: status < 300, status, json: async () => data });
+  if (u.includes("/v1/actions/verification/scan-prompt"))
+    return json(200, { data: { action: "allow", reasonCode: "allowed", matchedCategories: [],
+      requestId: "REQ_guest", semanticStatus: "scored" } });
   if (u.includes("/images/generations")) {
     if (refuse) return json(400, { error: { message: "Content review rejected this prompt." } });
     return json(200, { data: [{ task_id: "task-" + (++seq), status: "submitted" }] });

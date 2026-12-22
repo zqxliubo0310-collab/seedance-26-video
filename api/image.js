@@ -20,7 +20,7 @@ const jobs = require("./_lib/jobs.js");
 const store = require("./_lib/store.js");
 const auth = require("./_lib/auth.js");
 const records = require("./_lib/records.js");
-const { screen } = require("./_lib/moderation.js");
+const { scanPrompt } = require("./_lib/moderation.js");
 const { publicOpen, bad, jsonBody, today, minute, micro, LIMITS, providerOutOfMoney } = require("./_lib/http.js");
 const { isOwner } = require("./_lib/owner.js");
 
@@ -50,15 +50,22 @@ module.exports = async (req, res) => {
   if (prompt.length > 5000) return bad(res, 400, "That prompt is longer than the provider accepts.");
   if (!RATIOS.includes(ratio)) return bad(res, 400, "Unsupported aspect ratio.");
   if (!RESOLUTIONS.includes(resolution)) return bad(res, 400, "Unsupported resolution.");
-  const blocked = screen(prompt);
-  if (blocked) return bad(res, 400, blocked.message, { screened: blocked.id, charged: false });
+  const mod = await scanPrompt(prompt);
+  if (!mod.allowed) return bad(res, mod.status, mod.message, {
+    screened: mod.id, charged: false,
+    moderationRequestId: mod.requestId || undefined,
+    reasonCode: mod.reasonCode || undefined
+  });
 
   const estimatedUSD = PRICING.images.costUSDEach;
   const ref = crypto.randomUUID();
   const date = today();
   const job = { ref, kind: "image", model: "seedream", resolution, duration: null, ratio, prompt,
     credits: 0, free: false, estimatedUSD, date, refs: 0, status: "processing",
-    createdAt: new Date().toISOString(), email: null, owner };
+    createdAt: new Date().toISOString(), email: null, owner,
+    moderation: { source: "waffo_prompt_sift", action: mod.action, reasonCode: mod.reasonCode,
+      requestId: mod.requestId, requestIds: mod.requestIds, semanticStatus: mod.semanticStatus,
+      checkedAt: mod.checkedAt } };
 
   if (!owner) {
     if (!publicOpen()) return bad(res, 503, "Accounts aren't open yet, so free images aren't either. The prompt builder is free and doesn't need one.");
