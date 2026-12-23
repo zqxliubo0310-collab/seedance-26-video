@@ -20,5 +20,5 @@ window.SITE_CONFIG = {
   // real APIMart jobs have confirmed the costs, and the ledger can
   // deliver credits the moment payment lands. Taking $5 we can't honour
   // costs a $1 refund fee and the customer.
-  checkout: { starter: "", creator: "", studio: "" }
+  checkout: { starter: "https://pancake.waffo.ai/store/seedance-2-6-video-generator-cggnnc52/product/PROD_06elTcTvbWyJR1DaURJ6Do?type=onetime&currency=USD", creator: "https://pancake.waffo.ai/store/seedance-2-6-video-generator-cggnnc52/product/PROD_0IQaAbsKQGI6gzsnx2Sx2J?type=onetime&currency=USD", studio: "https://pancake.waffo.ai/store/seedance-2-6-video-generator-cggnnc52/product/PROD_6v9Bh6uUjD2Q6GBtw1ubr4?type=onetime&currency=USD" }
 };
